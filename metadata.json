@@ -1,0 +1,6 @@
+{
+  "name": "Dr. Younas Baloch Dental",
+  "description": "Dental clinic website and online appointment booking system with WhatsApp front-desk diary integration for Dr. Younas Baloch.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

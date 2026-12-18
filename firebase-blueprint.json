@@ -1,0 +1,320 @@
+{
+  "entities": {
+    "BookedSlot": {
+      "title": "BookedSlot",
+      "description": "Publicly readable non-PII slot availability lock preventing double-bookings for a dentist at a specific date and time.",
+      "type": "object",
+      "properties": {
+        "dentistId": {
+          "type": "string",
+          "description": "Identifier of the dentist assigned to this slot.",
+          "minLength": 2,
+          "maxLength": 64,
+          "pattern": "^[a-z0-9-]+$"
+        },
+        "date": {
+          "type": "string",
+          "description": "Appointment date in YYYY-MM-DD format.",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "timeSlot": {
+          "type": "string",
+          "description": "Appointment start time in HH:MM 24-hour format.",
+          "minLength": 5,
+          "maxLength": 5,
+          "pattern": "^\\d{2}:\\d{2}$"
+        },
+        "serviceId": {
+          "type": "string",
+          "description": "Identifier of the dental service booked.",
+          "minLength": 2,
+          "maxLength": 64,
+          "pattern": "^[a-z0-9-]+$"
+        },
+        "status": {
+          "type": "string",
+          "description": "Slot availability status.",
+          "enum": ["booked", "blocked", "cancelled"],
+          "maxLength": 16
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the slot was reserved."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the slot was last updated."
+        }
+      },
+      "required": ["dentistId", "date", "timeSlot", "serviceId", "status", "createdAt", "updatedAt"]
+    },
+    "Appointment": {
+      "title": "Appointment",
+      "description": "Private patient appointment booking record with WhatsApp & front-desk manual diary tracking status.",
+      "type": "object",
+      "properties": {
+        "referenceCode": {
+          "type": "string",
+          "description": "Short clinic booking reference code for WhatsApp and paper diary matching.",
+          "minLength": 6,
+          "maxLength": 16,
+          "pattern": "^BDC-[A-Z0-9]{4,10}$"
+        },
+        "slotId": {
+          "type": "string",
+          "description": "Matching document ID in bookedSlots.",
+          "minLength": 5,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "serviceId": {
+          "type": "string",
+          "description": "Identifier of the selected dental service.",
+          "minLength": 2,
+          "maxLength": 64,
+          "pattern": "^[a-z0-9-]+$"
+        },
+        "serviceName": {
+          "type": "string",
+          "description": "Display name of the selected dental service.",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "dentistId": {
+          "type": "string",
+          "description": "Identifier of the selected dentist.",
+          "minLength": 2,
+          "maxLength": 64,
+          "pattern": "^[a-z0-9-]+$"
+        },
+        "dentistName": {
+          "type": "string",
+          "description": "Display name of the selected dentist.",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "date": {
+          "type": "string",
+          "description": "Appointment date in YYYY-MM-DD format.",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "timeSlot": {
+          "type": "string",
+          "description": "Appointment time in HH:MM format.",
+          "minLength": 5,
+          "maxLength": 5,
+          "pattern": "^\\d{2}:\\d{2}$"
+        },
+        "patientName": {
+          "type": "string",
+          "description": "Full name of the patient.",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "patientPhone": {
+          "type": "string",
+          "description": "Patient WhatsApp or mobile contact number.",
+          "minLength": 7,
+          "maxLength": 24,
+          "pattern": "^[+\\d\\s().\\-]{7,24}$"
+        },
+        "visitType": {
+          "type": "string",
+          "description": "Patient visit category.",
+          "enum": ["new-patient", "returning", "urgent"],
+          "maxLength": 20
+        },
+        "notes": {
+          "type": "string",
+          "description": "Optional patient symptoms or front desk diary notes.",
+          "maxLength": 500
+        },
+        "referralSource": {
+          "type": "string",
+          "description": "Acquisition channel attribution for lead tracking.",
+          "enum": ["tiktok", "instagram", "youtube", "facebook", "referral", "google_walkin"],
+          "maxLength": 24
+        },
+        "patientConcern": {
+          "type": "string",
+          "description": "Primary clinical concern for consultation preparation.",
+          "enum": ["no_bone_rejected", "loose_dentures", "missing_teeth", "general_care", "urgent_pain"],
+          "maxLength": 32
+        },
+        "diaryStatus": {
+          "type": "string",
+          "description": "Front desk manual diary transcription status.",
+          "enum": ["pending_diary", "noted_in_diary", "completed", "cancelled"],
+          "maxLength": 24
+        },
+        "whatsappSent": {
+          "type": "boolean",
+          "description": "Whether the patient or desk triggered the WhatsApp confirmation link."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the appointment was booked."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the appointment was last modified."
+        }
+      },
+      "required": [
+        "referenceCode",
+        "slotId",
+        "serviceId",
+        "serviceName",
+        "dentistId",
+        "dentistName",
+        "date",
+        "timeSlot",
+        "patientName",
+        "patientPhone",
+        "visitType",
+        "notes",
+        "diaryStatus",
+        "whatsappSent",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ClinicSettings": {
+      "title": "ClinicSettings",
+      "description": "Clinic WhatsApp reception configuration for routing booking messages to the front desk diary.",
+      "type": "object",
+      "properties": {
+        "whatsappNumber": {
+          "type": "string",
+          "description": "Digits-only international WhatsApp number for wa.me links.",
+          "minLength": 7,
+          "maxLength": 15,
+          "pattern": "^\\d{7,15}$"
+        },
+        "displayPhone": {
+          "type": "string",
+          "description": "Formatted phone number shown to patients.",
+          "minLength": 7,
+          "maxLength": 24
+        },
+        "clinicName": {
+          "type": "string",
+          "description": "Clinic display name.",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "frontDeskHours": {
+          "type": "string",
+          "description": "Front desk operating hours.",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "introVideoUrl": {
+          "type": "string",
+          "description": "Optional YouTube, Vimeo, or MP4 URL for Dr. Younas Baloch's introduction video.",
+          "maxLength": 300
+        },
+        "introVideoTitle": {
+          "type": "string",
+          "description": "Optional title for the doctor introduction video.",
+          "maxLength": 120
+        },
+        "clinicAddress": {
+          "type": "string",
+          "description": "Optional clinic street address displayed in the Location & Directions section.",
+          "maxLength": 200
+        },
+        "clinicLandmarks": {
+          "type": "string",
+          "description": "Optional nearby landmarks, parking, and arrival instructions.",
+          "maxLength": 240
+        },
+        "googleMapsUrl": {
+          "type": "string",
+          "description": "Optional Google Maps pin URL for turn-by-turn directions.",
+          "maxLength": 300
+        },
+        "instagramHandle": {
+          "type": "string",
+          "description": "Optional Instagram clinic handle (e.g. @dryounasbaloch).",
+          "maxLength": 64
+        },
+        "instagramProfileUrl": {
+          "type": "string",
+          "description": "Optional Instagram profile URL.",
+          "maxLength": 300
+        },
+        "instagramReelUrls": {
+          "type": "string",
+          "description": "Optional newline-separated Instagram Reel URLs for patient video testimonials.",
+          "maxLength": 1000
+        },
+        "facebookHandle": {
+          "type": "string",
+          "description": "Optional Facebook page display name or handle.",
+          "maxLength": 64
+        },
+        "facebookPageUrl": {
+          "type": "string",
+          "description": "Optional Facebook page URL.",
+          "maxLength": 300
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the last update."
+        }
+      },
+      "required": ["whatsappNumber", "displayPhone", "clinicName", "frontDeskHours", "updatedAt"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized clinic staff / dentist account allowed to access the Front Desk Diary.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "description": "Verified Google email of the staff member.",
+          "maxLength": 120
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Name of the staff member.",
+          "maxLength": 100
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when staff access was granted."
+        }
+      },
+      "required": ["email", "displayName", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/bookedSlots/{slotId}": {
+      "schema": { "$ref": "#/entities/BookedSlot" },
+      "description": "Non-PII time slot reservations used to check dentist availability."
+    },
+    "/appointments/{appointmentId}": {
+      "schema": { "$ref": "#/entities/Appointment" },
+      "description": "Patient appointment records containing PII, accessible only to verified clinic staff."
+    },
+    "/clinicSettings/{settingId}": {
+      "schema": { "$ref": "#/entities/ClinicSettings" },
+      "description": "Public clinic WhatsApp reception configuration (document ID 'whatsapp')."
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Staff allowlist for accessing the Front Desk Diary."
+    }
+  }
+}

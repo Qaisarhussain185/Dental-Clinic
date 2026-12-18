@@ -1,0 +1,218 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: deny everything by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Shared Primitives ---
+    function isValidId(id) {
+      return id is string && id.size() >= 2 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'hussain.bravo@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    // --- Validation Blueprints ---
+    function isValidBookedSlot(data) {
+      return data.keys().hasAll(['dentistId', 'date', 'timeSlot', 'serviceId', 'status', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['dentistId', 'date', 'timeSlot', 'serviceId', 'status', 'createdAt', 'updatedAt'])
+        && data.dentistId is string && data.dentistId.size() >= 2 && data.dentistId.size() <= 64 && data.dentistId.matches('^[a-z0-9-]+$')
+        && data.date is string && data.date.size() == 10 && data.date.matches('^\\d{4}-\\d{2}-\\d{2}$')
+        && data.timeSlot is string && data.timeSlot.size() == 5 && data.timeSlot.matches('^\\d{2}:\\d{2}$')
+        && data.serviceId is string && data.serviceId.size() >= 2 && data.serviceId.size() <= 64 && data.serviceId.matches('^[a-z0-9-]+$')
+        && data.status is string && data.status in ['booked', 'blocked', 'cancelled']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAppointment(data) {
+      return data.keys().hasAll([
+          'referenceCode', 'slotId', 'serviceId', 'serviceName',
+          'dentistId', 'dentistName', 'date', 'timeSlot',
+          'patientName', 'patientPhone', 'visitType', 'notes',
+          'diaryStatus', 'whatsappSent', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'referenceCode', 'slotId', 'serviceId', 'serviceName',
+          'dentistId', 'dentistName', 'date', 'timeSlot',
+          'patientName', 'patientPhone', 'visitType', 'notes',
+          'referralSource', 'patientConcern',
+          'diaryStatus', 'whatsappSent', 'createdAt', 'updatedAt'
+        ])
+        && data.referenceCode is string && data.referenceCode.size() >= 6 && data.referenceCode.size() <= 16 && data.referenceCode.matches('^BDC-[A-Z0-9]{4,10}$')
+        && isValidId(data.slotId)
+        && data.serviceId is string && data.serviceId.size() >= 2 && data.serviceId.size() <= 64 && data.serviceId.matches('^[a-z0-9-]+$')
+        && data.serviceName is string && data.serviceName.size() >= 2 && data.serviceName.size() <= 100
+        && data.dentistId is string && data.dentistId.size() >= 2 && data.dentistId.size() <= 64 && data.dentistId.matches('^[a-z0-9-]+$')
+        && data.dentistName is string && data.dentistName.size() >= 2 && data.dentistName.size() <= 100
+        && data.date is string && data.date.size() == 10 && data.date.matches('^\\d{4}-\\d{2}-\\d{2}$')
+        && data.timeSlot is string && data.timeSlot.size() == 5 && data.timeSlot.matches('^\\d{2}:\\d{2}$')
+        && data.patientName is string && data.patientName.size() >= 2 && data.patientName.size() <= 100
+        && data.patientPhone is string && data.patientPhone.size() >= 7 && data.patientPhone.size() <= 24 && data.patientPhone.matches('^[+\\d\\s().\\-]{7,24}$')
+        && data.visitType is string && data.visitType in ['new-patient', 'returning', 'urgent']
+        && data.notes is string && data.notes.size() <= 500
+        && (!('referralSource' in data) || (data.referralSource is string && data.referralSource.size() <= 24 && data.referralSource in ['tiktok', 'instagram', 'youtube', 'facebook', 'referral', 'google_walkin']))
+        && (!('patientConcern' in data) || (data.patientConcern is string && data.patientConcern.size() <= 32 && data.patientConcern in ['no_bone_rejected', 'loose_dentures', 'missing_teeth', 'general_care', 'urgent_pain']))
+        && data.diaryStatus is string && data.diaryStatus in ['pending_diary', 'noted_in_diary', 'completed', 'cancelled']
+        && data.whatsappSent is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidClinicSettings(data) {
+      return data.keys().hasAll(['whatsappNumber', 'displayPhone', 'clinicName', 'frontDeskHours', 'updatedAt'])
+        && data.keys().hasOnly([
+          'whatsappNumber', 'displayPhone', 'clinicName', 'frontDeskHours',
+          'introVideoUrl', 'introVideoTitle',
+          'clinicAddress', 'clinicLandmarks', 'googleMapsUrl',
+          'instagramHandle', 'instagramProfileUrl', 'instagramReelUrls',
+          'facebookHandle', 'facebookPageUrl',
+          'updatedAt'
+        ])
+        && data.whatsappNumber is string && data.whatsappNumber.size() >= 7 && data.whatsappNumber.size() <= 15 && data.whatsappNumber.matches('^\\d{7,15}$')
+        && data.displayPhone is string && data.displayPhone.size() >= 7 && data.displayPhone.size() <= 24
+        && data.clinicName is string && data.clinicName.size() >= 2 && data.clinicName.size() <= 100
+        && data.frontDeskHours is string && data.frontDeskHours.size() >= 2 && data.frontDeskHours.size() <= 100
+        && (!('introVideoUrl' in data) || (data.introVideoUrl is string && data.introVideoUrl.size() <= 300 && (data.introVideoUrl == '' || data.introVideoUrl.matches('^https://.*'))))
+        && (!('introVideoTitle' in data) || (data.introVideoTitle is string && data.introVideoTitle.size() <= 120))
+        && (!('clinicAddress' in data) || (data.clinicAddress is string && data.clinicAddress.size() <= 200))
+        && (!('clinicLandmarks' in data) || (data.clinicLandmarks is string && data.clinicLandmarks.size() <= 240))
+        && (!('googleMapsUrl' in data) || (data.googleMapsUrl is string && data.googleMapsUrl.size() <= 300 && (data.googleMapsUrl == '' || data.googleMapsUrl.matches('^https://.*'))))
+        && (!('instagramHandle' in data) || (data.instagramHandle is string && data.instagramHandle.size() <= 64))
+        && (!('instagramProfileUrl' in data) || (data.instagramProfileUrl is string && data.instagramProfileUrl.size() <= 300 && (data.instagramProfileUrl == '' || data.instagramProfileUrl.matches('^https://.*'))))
+        && (!('instagramReelUrls' in data) || (data.instagramReelUrls is string && data.instagramReelUrls.size() <= 1000))
+        && (!('facebookHandle' in data) || (data.facebookHandle is string && data.facebookHandle.size() <= 64))
+        && (!('facebookPageUrl' in data) || (data.facebookPageUrl is string && data.facebookPageUrl.size() <= 300 && (data.facebookPageUrl == '' || data.facebookPageUrl.matches('^https://.*'))))
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAdminUser(data) {
+      return data.keys().hasAll(['email', 'displayName', 'createdAt'])
+        && data.keys().hasOnly(['email', 'displayName', 'createdAt'])
+        && data.email is string && data.email.size() >= 5 && data.email.size() <= 120
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 100
+        && data.createdAt is timestamp;
+    }
+
+    // --- Collection: bookedSlots (Non-PII Availability Ledger) ---
+    match /bookedSlots/{slotId} {
+      allow get: if isValidId(slotId);
+      allow list: if resource.data.date is string;
+
+      allow create: if isValidId(slotId)
+        && isValidBookedSlot(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && (incoming().status == 'booked' || isAdmin());
+
+      allow update: if isValidId(slotId)
+        && isAdmin()
+        && isValidBookedSlot(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().dentistId == existing().dentistId
+        && incoming().date == existing().date
+        && incoming().timeSlot == existing().timeSlot
+        && incoming().serviceId == existing().serviceId
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+
+      allow delete: if isValidId(slotId) && isAdmin();
+    }
+
+    // --- Collection: appointments (PII Isolated - Admin Read/Update Only) ---
+    match /appointments/{appointmentId} {
+      allow get: if isValidId(appointmentId) && isAdmin();
+      allow list: if isAdmin();
+
+      allow create: if isValidId(appointmentId)
+        && isValidAppointment(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && (incoming().diaryStatus == 'pending_diary' || (isAdmin() && incoming().diaryStatus in ['pending_diary', 'noted_in_diary']))
+        && existsAfter(/databases/$(database)/documents/bookedSlots/$(incoming().slotId))
+        && getAfter(/databases/$(database)/documents/bookedSlots/$(incoming().slotId)).data.dentistId == incoming().dentistId
+        && getAfter(/databases/$(database)/documents/bookedSlots/$(incoming().slotId)).data.date == incoming().date
+        && getAfter(/databases/$(database)/documents/bookedSlots/$(incoming().slotId)).data.timeSlot == incoming().timeSlot;
+
+      allow update: if isValidId(appointmentId)
+        && isAdmin()
+        && isValidAppointment(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().referenceCode == existing().referenceCode
+        && incoming().slotId == existing().slotId
+        && incoming().dentistId == existing().dentistId
+        && incoming().date == existing().date
+        && incoming().timeSlot == existing().timeSlot
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly(['diaryStatus', 'whatsappSent', 'notes', 'updatedAt'])
+        );
+
+      allow delete: if isValidId(appointmentId) && isAdmin();
+    }
+
+    // --- Collection: clinicSettings (WhatsApp Routing Config) ---
+    match /clinicSettings/{settingId} {
+      allow get: if isValidId(settingId) && settingId == 'whatsapp';
+      allow list: if false;
+
+      allow create: if isValidId(settingId)
+        && settingId == 'whatsapp'
+        && isAdmin()
+        && isValidClinicSettings(incoming())
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidId(settingId)
+        && settingId == 'whatsapp'
+        && isAdmin()
+        && isValidClinicSettings(incoming())
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'whatsappNumber', 'displayPhone', 'clinicName', 'frontDeskHours',
+          'introVideoUrl', 'introVideoTitle',
+          'clinicAddress', 'clinicLandmarks', 'googleMapsUrl',
+          'instagramHandle', 'instagramProfileUrl', 'instagramReelUrls',
+          'facebookHandle', 'facebookPageUrl',
+          'updatedAt'
+        ]);
+
+      allow delete: if false;
+    }
+
+    // --- Collection: admins (Staff Roster) ---
+    match /admins/{uid} {
+      allow get: if isValidId(uid) && isVerifiedUser() && (request.auth.uid == uid || request.auth.token.email == 'hussain.bravo@gmail.com');
+      allow list: if isVerifiedUser() && request.auth.token.email == 'hussain.bravo@gmail.com';
+      allow create: if isValidId(uid)
+        && isVerifiedUser()
+        && request.auth.token.email == 'hussain.bravo@gmail.com'
+        && isValidAdminUser(incoming())
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isValidId(uid) && isVerifiedUser() && request.auth.token.email == 'hussain.bravo@gmail.com';
+    }
+  }
+}
