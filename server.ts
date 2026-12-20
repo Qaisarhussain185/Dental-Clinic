@@ -333,6 +333,13 @@ async function startServer() {
     }
   });
 
+  app.use((req: Request, res: Response, next) => {
+    if (!req.path.startsWith('/api/')) {
+      res.setHeader('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
+    }
+    next();
+  });
+
   if (process.env.NODE_ENV !== 'production') {
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({

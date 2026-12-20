@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   collection,
   doc,
@@ -22,30 +22,30 @@ import {
 } from 'lucide-react';
 import { db, handleFirestoreError, OperationType } from '../firebase';
 import {
+  BOOKING_CONSULTATION_GROUPS,
   buildFrontDeskWhatsAppMessage,
   buildFrontDeskWhatsAppUrl,
   buildSlotId,
   CLINIC_DENTISTS,
-  CLINIC_SERVICES,
+  findBookingConsultationOption,
   formatDateReadable,
   formatDiaryCopyLine,
   formatSlotDisplay,
   generateReferenceCode,
   getUpcomingClinicDays,
   isTimeSlotInPast,
+  OTHER_DENTAL_SERVICE_ID,
   PATIENT_CONCERN_LABELS,
   REFERRAL_SOURCE_LABELS,
-  SERVICE_CATEGORIES,
+  type BookingConsultationOption,
 } from '../data/clinicData';
 import type {
   AppointmentRecord,
   BookedSlotRecord,
   ClinicWhatsAppSettings,
-  DentalService,
   Dentist,
   PatientConcern,
   ReferralSource,
-  ServiceCategory,
   VisitType,
 } from '../types/booking';
 
@@ -56,7 +56,7 @@ export interface AppointmentBookingSystemProps {
   onBookingCompleted?: (appointment: AppointmentRecord) => void;
 }
 
-type BookingStep = 1 | 2 | 3 | 4;
+type BookingStep = 1 | 2;
 
 export const AppointmentBookingSystem: React.FC<AppointmentBookingSystemProps> = ({
   clinicSettings,
@@ -65,26 +65,42 @@ export const AppointmentBookingSystem: React.FC<AppointmentBookingSystemProps> =
   onBookingCompleted,
 }) => {
   const clinicDays = useMemo(() => getUpcomingClinicDays(14), []);
-  const firstOpenDay = useMemo(
-    () => clinicDays.find((d) => !d.isSunday)?.iso ?? clinicDays[0].iso,
-    [clinicDays]
-  );
+  const initialDentistId = preselectedDentistId || 'dr-younas-baloch';
+  const initialDentistSlots = useMemo(() => {
+    const found = CLINIC_DENTISTS.find((d) => d.id === initialDentistId) ?? CLINIC_DENTISTS[0];
+    return found.slotTimes;
+  }, [initialDentistId]);
+
+  const todayAllPassed = useMemo(() => {
+    const today = clinicDays[0];
+    if (!today || today.isSunday) return false;
+    return initialDentistSlots.every((t) => isTimeSlotInPast(today.iso, t));
+  }, [clinicDays, initialDentistSlots]);
+
+  const firstOpenDay = useMemo(() => {
+    const match = clinicDays.find(
+      (d) => !d.isSunday && initialDentistSlots.some((t) => !isTimeSlotInPast(d.iso, t))
+    );
+    return match?.iso ?? clinicDays.find((d) => !d.isSunday)?.iso ?? clinicDays[0].iso;
+  }, [clinicDays, initialDentistSlots]);
 
   const [step, setStep] = useState<BookingStep>(1);
-  const [categoryFilter, setCategoryFilter] = useState<'All' | ServiceCategory>('All');
+  const [slotPrompt, setSlotPrompt] = useState<string | null>(null);
+  const slotGridRef = useRef<HTMLDivElement | null>(null);
   const [selectedServiceId, setSelectedServiceId] = useState<string>(
-    preselectedServiceId || CLINIC_SERVICES[0].id
+    findBookingConsultationOption(preselectedServiceId).id
   );
-  const [selectedDentistId, setSelectedDentistId] = useState<string>(
-    preselectedDentistId || 'dr-younas-baloch'
-  );
+  const [otherIssueText, setOtherIssueText] = useState('');
+  const [selectedDentistId, setSelectedDentistId] = useState<string>(initialDentistId);
   const [selectedDate, setSelectedDate] = useState<string>(firstOpenDay);
   const [selectedTimeSlot, setSelectedTimeSlot] = useState<string | null>(null);
 
   const [patientName, setPatientName] = useState('');
   const [patientPhone, setPatientPhone] = useState('');
   const [visitType, setVisitType] = useState<VisitType>('new-patient');
-  const [patientConcern, setPatientConcern] = useState<PatientConcern>('no_bone_rejected');
+  const [patientConcern, setPatientConcern] = useState<PatientConcern>(
+    findBookingConsultationOption(preselectedServiceId).defaultConcern
+  );
   const [referralSource, setReferralSource] = useState<ReferralSource>('tiktok');
   const [notes, setNotes] = useState('');
   const [formError, setFormError] = useState<string | null>(null);
@@ -100,25 +116,29 @@ export const AppointmentBookingSystem: React.FC<AppointmentBookingSystemProps> =
 
   useEffect(() => {
     if (preselectedServiceId) {
-      setSelectedServiceId(preselectedServiceId);
+      const resolved = findBookingConsultationOption(preselectedServiceId);
+      setSelectedServiceId(resolved.id);
+      setPatientConcern(resolved.defaultConcern);
+      setSelectedTimeSlot(null);
       setConfirmedBooking(null);
-      setStep(2);
+      setStep(1);
     }
   }, [preselectedServiceId]);
 
   useEffect(() => {
     if (preselectedDentistId) {
-      const compatibleService =
-        CLINIC_SERVICES.find(
-          (s) => s.id === selectedServiceId && s.eligibleDentistIds.includes(preselectedDentistId)
-        ) ?? CLINIC_SERVICES.find((s) => s.eligibleDentistIds.includes(preselectedDentistId));
-      if (compatibleService) {
-        setSelectedServiceId(compatibleService.id);
+      const currentOption = findBookingConsultationOption(selectedServiceId);
+      if (!currentOption.eligibleDentistIds.includes(preselectedDentistId)) {
+        const compatible = findBookingConsultationOption('corticobasal-consultation');
+        if (compatible.eligibleDentistIds.includes(preselectedDentistId)) {
+          setSelectedServiceId(compatible.id);
+          setPatientConcern(compatible.defaultConcern);
+        }
       }
       setSelectedDentistId(preselectedDentistId);
       setSelectedTimeSlot(null);
       setConfirmedBooking(null);
-      setStep(3);
+      setStep(1);
     }
   }, [preselectedDentistId]);
 
@@ -158,10 +178,18 @@ export const AppointmentBookingSystem: React.FC<AppointmentBookingSystemProps> =
     return unsubscribe;
   }, [selectedDate]);
 
-  const selectedService: DentalService = useMemo(
-    () => CLINIC_SERVICES.find((s) => s.id === selectedServiceId) ?? CLINIC_SERVICES[0],
+  const selectedService: BookingConsultationOption = useMemo(
+    () => findBookingConsultationOption(selectedServiceId),
     [selectedServiceId]
   );
+
+  const isOtherSelected = selectedService.id === OTHER_DENTAL_SERVICE_ID;
+  const effectiveServiceName = useMemo(() => {
+    if (!isOtherSelected) return selectedService.name;
+    const detail = otherIssueText.trim();
+    if (!detail) return 'Other Dental Consultation';
+    return `Other: ${detail}`.slice(0, 100);
+  }, [isOtherSelected, otherIssueText, selectedService.name]);
 
   const eligibleDentists: Dentist[] = useMemo(() => {
     const filtered = CLINIC_DENTISTS.filter((d) =>
@@ -181,11 +209,6 @@ export const AppointmentBookingSystem: React.FC<AppointmentBookingSystemProps> =
       setSelectedTimeSlot(null);
     }
   }, [eligibleDentists, selectedDentistId]);
-
-  const filteredServices = useMemo(() => {
-    if (categoryFilter === 'All') return CLINIC_SERVICES;
-    return CLINIC_SERVICES.filter((s) => s.category === categoryFilter);
-  }, [categoryFilter]);
 
   const reservedSlotSet = useMemo(() => {
     const set = new Set<string>();
@@ -217,21 +240,16 @@ export const AppointmentBookingSystem: React.FC<AppointmentBookingSystemProps> =
   );
 
   const handleSelectService = (serviceId: string) => {
-    setSelectedServiceId(serviceId);
+    const option = findBookingConsultationOption(serviceId);
+    setSelectedServiceId(option.id);
     setSelectedTimeSlot(null);
-    if (serviceId === 'failed-implant-rescue') setPatientConcern('loose_dentures');
-    else if (serviceId === 'corticobasal-full-arch' || serviceId === 'corticobasal-consultation')
-      setPatientConcern('no_bone_rejected');
-    else if (serviceId === 'partial-basal-implants') setPatientConcern('missing_teeth');
-    else if (serviceId === 'urgent-relief') setPatientConcern('urgent_pain');
-    else setPatientConcern('general_care');
-    setStep(2);
+    setFormError(null);
+    setPatientConcern(option.defaultConcern);
   };
 
   const handleSelectDentist = (dentistId: string) => {
     setSelectedDentistId(dentistId);
     setSelectedTimeSlot(null);
-    setStep(3);
   };
 
   const handleSelectDate = (isoDate: string) => {
@@ -241,7 +259,38 @@ export const AppointmentBookingSystem: React.FC<AppointmentBookingSystemProps> =
 
   const handleSelectSlot = (time24: string) => {
     setSelectedTimeSlot(time24);
-    setStep(4);
+    setSlotPrompt(null);
+    setFormError(null);
+    setStep(2);
+  };
+
+  const handleStepClick = (targetStep: BookingStep) => {
+    if (targetStep === 1) {
+      setStep(1);
+      setSlotPrompt(null);
+      return;
+    }
+
+    if (selectedTimeSlot !== null) {
+      setSlotPrompt(null);
+      setStep(2);
+      return;
+    }
+
+    setStep(1);
+    setSlotPrompt(
+      'Pick an available date and time slot below to continue to your details & WhatsApp.'
+    );
+
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    window.requestAnimationFrame(() => {
+      slotGridRef.current?.scrollIntoView({
+        behavior: prefersReduced ? 'auto' : 'smooth',
+        block: 'start',
+      });
+    });
   };
 
   const handleSubmitBooking = async (e: React.FormEvent) => {
@@ -250,13 +299,23 @@ export const AppointmentBookingSystem: React.FC<AppointmentBookingSystemProps> =
 
     if (!selectedTimeSlot) {
       setFormError('Please select an available time slot first.');
-      setStep(3);
+      setStep(1);
       return;
     }
 
     const cleanName = patientName.trim();
     const cleanPhone = patientPhone.trim();
-    const cleanNotes = notes.trim();
+    const cleanOther = otherIssueText.trim();
+    const baseNotes = notes.trim();
+    const cleanNotes = isOtherSelected && cleanOther
+      ? (baseNotes ? `Other issue: ${cleanOther} — ${baseNotes}` : `Other issue: ${cleanOther}`).slice(0, 500)
+      : baseNotes;
+
+    if (isOtherSelected && cleanOther.length < 2) {
+      setFormError('Please describe your dental concern in the "Other" box before confirming.');
+      setStep(1);
+      return;
+    }
 
     if (cleanName.length < 2 || cleanName.length > 100) {
       setFormError('Please enter the patient’s full name (2–100 characters).');
@@ -275,7 +334,7 @@ export const AppointmentBookingSystem: React.FC<AppointmentBookingSystemProps> =
 
     if (reservedSlotSet.has(selectedTimeSlot)) {
       setFormError('That time slot was just reserved. Please select another open slot.');
-      setStep(3);
+      setStep(1);
       return;
     }
 
@@ -284,6 +343,7 @@ export const AppointmentBookingSystem: React.FC<AppointmentBookingSystemProps> =
     const slotId = buildSlotId(selectedDentist.id, selectedDate, selectedTimeSlot);
     const appointmentId = `apt_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
     const referenceCode = generateReferenceCode();
+    const safeServiceName = effectiveServiceName.slice(0, 100);
 
     try {
       const batch = writeBatch(db);
@@ -304,7 +364,7 @@ export const AppointmentBookingSystem: React.FC<AppointmentBookingSystemProps> =
         referenceCode,
         slotId,
         serviceId: selectedService.id,
-        serviceName: selectedService.name,
+        serviceName: safeServiceName,
         dentistId: selectedDentist.id,
         dentistName: selectedDentist.name,
         date: selectedDate,
@@ -328,7 +388,7 @@ export const AppointmentBookingSystem: React.FC<AppointmentBookingSystemProps> =
         referenceCode,
         slotId,
         serviceId: selectedService.id,
-        serviceName: selectedService.name,
+        serviceName: safeServiceName,
         dentistId: selectedDentist.id,
         dentistName: selectedDentist.name,
         date: selectedDate,
@@ -374,6 +434,8 @@ export const AppointmentBookingSystem: React.FC<AppointmentBookingSystemProps> =
   const handleStartNewBooking = () => {
     setConfirmedBooking(null);
     setSelectedTimeSlot(null);
+    setSlotPrompt(null);
+    setOtherIssueText('');
     setPatientName('');
     setPatientPhone('');
     setNotes('');
@@ -552,39 +614,33 @@ export const AppointmentBookingSystem: React.FC<AppointmentBookingSystemProps> =
 
   return (
     <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
-      {/* Interactive Stepper Bar */}
+      {/* Simplified 2-Step Stepper Bar */}
       <div className="border-b border-slate-200 bg-[#F8F9FA] px-5 py-3.5 overflow-x-auto">
         <div className="flex items-center gap-2 min-w-max">
           {[
-            { num: 1 as BookingStep, label: '01. Select Treatment' },
-            { num: 2 as BookingStep, label: '02. Choose Clinician' },
-            { num: 3 as BookingStep, label: '03. Date & Time' },
-            { num: 4 as BookingStep, label: '04. Details & WhatsApp' },
+            { num: 1 as BookingStep, label: '01. Treatment & Time Slot' },
+            { num: 2 as BookingStep, label: '02. Your Details & WhatsApp' },
           ].map((item, idx) => {
             const isActive = step === item.num;
-            const isReachable =
-              item.num === 1 ||
-              item.num === 2 ||
-              item.num === 3 ||
-              (item.num === 4 && selectedTimeSlot !== null);
+            const isReady = item.num === 1 || selectedTimeSlot !== null;
 
             return (
               <React.Fragment key={item.num}>
                 <button
                   type="button"
-                  disabled={!isReachable}
-                  onClick={() => isReachable && setStep(item.num)}
-                  className={`px-3.5 py-2 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 ${
+                  aria-current={isActive ? 'step' : undefined}
+                  onClick={() => handleStepClick(item.num)}
+                  className={`min-h-[40px] px-3.5 py-2 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F4C5C] ${
                     isActive
                       ? 'bg-[#0F4C5C] text-white'
-                      : isReachable
+                      : isReady
                         ? 'text-slate-700 hover:bg-white hover:text-slate-900'
-                        : 'text-slate-400 cursor-not-allowed'
+                        : 'text-slate-600 hover:bg-white hover:text-slate-900'
                   }`}
                 >
                   {item.label}
                 </button>
-                {idx < 3 && <ChevronRight className="w-4 h-4 text-slate-300 shrink-0" />}
+                {idx < 1 && <ChevronRight className="w-4 h-4 text-slate-300 shrink-0" />}
               </React.Fragment>
             );
           })}
@@ -596,242 +652,210 @@ export const AppointmentBookingSystem: React.FC<AppointmentBookingSystemProps> =
         <div className="lg:col-span-8 p-6 md:p-8 border-b lg:border-b-0 lg:border-r border-slate-200">
           {step === 1 && (
             <div className="space-y-6">
-              <div>
-                <h3 className="text-xl font-semibold tracking-tight text-slate-900">
-                  Select Dental Service
-                </h3>
-                <p className="text-sm text-slate-600 mt-1">
-                  Choose a corticobasal implant consultation, denture rescue, or general dental
-                  visit.
-                </p>
-              </div>
+              {/* Grouped Dentistry Treatment Picker + Other */}
+              <div className="space-y-4">
+                <div>
+                  <h3 className="text-xl font-semibold tracking-tight text-slate-900">
+                    Choose Treatment &amp; Available Slot
+                  </h3>
+                  <p className="text-sm text-slate-600 mt-1">
+                    Select any dental consultation or treatment below (or choose Other), then tap an
+                    open time slot to finish.
+                  </p>
+                </div>
 
-              <div className="flex flex-wrap items-center gap-1 p-1 bg-[#EEF1F4] rounded-lg w-fit">
-                {SERVICE_CATEGORIES.map((cat) => (
-                  <button
-                    key={cat}
-                    type="button"
-                    onClick={() => setCategoryFilter(cat)}
-                    className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
-                      categoryFilter === cat
-                        ? 'bg-white text-slate-900 shadow-sm'
-                        : 'text-slate-600 hover:text-slate-900'
-                    }`}
-                  >
-                    {cat === 'All' ? 'All Services' : cat}
-                  </button>
-                ))}
-              </div>
+                {formError && (
+                  <div className="p-3.5 rounded-lg border border-red-200 bg-red-50 text-sm text-red-800">
+                    {formError}
+                  </div>
+                )}
 
-              <div className="divide-y divide-slate-200 border-t border-b border-slate-200">
-                {filteredServices.map((service) => {
-                  const isSelected = service.id === selectedServiceId;
-                  return (
-                    <button
-                      key={service.id}
-                      type="button"
-                      onClick={() => handleSelectService(service.id)}
-                      className={`w-full text-left py-4 px-3 -mx-3 rounded-lg transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
-                        isSelected ? 'bg-[#0F4C5C]/5' : 'hover:bg-slate-50'
-                      }`}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="space-y-1.5">
+                    <label htmlFor="booking-service-select" className="block text-xs font-semibold text-slate-700">
+                      Treatment / Consultation
+                    </label>
+                    <select
+                      id="booking-service-select"
+                      value={selectedServiceId}
+                      onChange={(e) => handleSelectService(e.target.value)}
+                      className="w-full min-h-[44px] px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0F4C5C] focus:border-[#0F4C5C]"
                     >
-                      <div className="space-y-1 pr-4">
-                        <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
-                          <span>{service.category}</span>
-                          <span aria-hidden="true">·</span>
-                          <span className="font-mono-tabular">{service.durationMinutes} min</span>
-                          <span aria-hidden="true">·</span>
-                          <span>{service.feeEstimate}</span>
+                      {BOOKING_CONSULTATION_GROUPS.map((group) => (
+                        <optgroup key={group.label} label={group.label}>
+                          {group.options.map((option) => (
+                            <option key={option.id} value={option.id}>
+                              {option.name} ({option.durationMinutes} min)
+                            </option>
+                          ))}
+                        </optgroup>
+                      ))}
+                    </select>
+
+                    {isOtherSelected && (
+                      <div className="pt-2 space-y-1.5">
+                        <div className="flex items-center justify-between">
+                          <label
+                            htmlFor="booking-other-issue"
+                            className="block text-xs font-semibold text-slate-700"
+                          >
+                            Describe Your Dental Issue *
+                          </label>
+                          <span className="text-[11px] text-slate-400 font-mono-tabular">
+                            {otherIssueText.length}/120
+                          </span>
                         </div>
-                        <div className="text-base font-semibold text-slate-900">{service.name}</div>
-                        <p className="text-sm text-slate-600 leading-relaxed max-w-xl">
-                          {service.summary}
-                        </p>
+                        <input
+                          id="booking-other-issue"
+                          type="text"
+                          required
+                          maxLength={120}
+                          value={otherIssueText}
+                          onChange={(e) => {
+                            setOtherIssueText(e.target.value);
+                            if (formError) setFormError(null);
+                          }}
+                          placeholder="e.g. Cold sensitivity, loose crown, second opinion..."
+                          className="w-full min-h-[44px] px-3.5 py-2.5 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0F4C5C] focus:border-[#0F4C5C]"
+                        />
                       </div>
-                      <span
-                        className={`inline-flex items-center justify-center px-3.5 py-2 text-xs font-medium rounded-lg whitespace-nowrap shrink-0 ${
+                    )}
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <span className="block text-xs font-semibold text-slate-700">Clinician</span>
+                    <div className="grid grid-cols-1 gap-2">
+                      {eligibleDentists.map((dentist) => {
+                        const isSelected = dentist.id === selectedDentist.id;
+                        const showFallback = !dentist.portraitUrl || brokenPortraits[dentist.id];
+                        return (
+                          <button
+                            key={dentist.id}
+                            type="button"
+                            onClick={() => handleSelectDentist(dentist.id)}
+                            className={`flex items-center gap-3 min-h-[44px] px-3 py-2 rounded-lg border text-left transition-colors ${
+                              isSelected
+                                ? 'border-[#0F4C5C] bg-[#0F4C5C]/[0.05]'
+                                : 'border-slate-300 bg-white hover:border-slate-400'
+                            }`}
+                          >
+                            {showFallback ? (
+                              <div className="w-8 h-8 rounded-md bg-[#0F4C5C] text-white flex items-center justify-center font-display text-xs font-semibold shrink-0">
+                                {dentist.initials}
+                              </div>
+                            ) : (
+                              <img
+                                src={dentist.portraitUrl}
+                                alt={dentist.name}
+                                referrerPolicy="no-referrer"
+                                onError={() =>
+                                  setBrokenPortraits((prev) => ({ ...prev, [dentist.id]: true }))
+                                }
+                                className="w-8 h-8 rounded-md object-cover object-top bg-slate-100 shrink-0"
+                              />
+                            )}
+                            <div className="min-w-0 flex-1">
+                              <div className="text-sm font-semibold text-slate-900 truncate">
+                                {dentist.name}
+                              </div>
+                            </div>
+                            <span
+                              className={`text-xs font-medium shrink-0 ${
+                                isSelected ? 'text-[#0F4C5C]' : 'text-slate-400'
+                              }`}
+                            >
+                              {isSelected ? 'Selected' : 'Select'}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Date Strip & Live Slot Grid */}
+              <div ref={slotGridRef} className="scroll-mt-24 space-y-5 pt-5 border-t border-slate-200">
+                {slotPrompt && (
+                  <div
+                    role="status"
+                    className="p-3.5 rounded-lg border border-amber-200 bg-amber-50 text-sm text-amber-900"
+                  >
+                    {slotPrompt}
+                  </div>
+                )}
+
+                {todayAllPassed && selectedDate === firstOpenDay && (
+                  <p className="text-xs text-slate-500">
+                    All of today’s consultation slots have passed—showing the next open clinic day (
+                    {formatDateReadable(firstOpenDay)}).
+                  </p>
+                )}
+
+                <div className="flex items-center gap-2 overflow-x-auto pb-2">
+                  {clinicDays.map((day) => {
+                    const isSelected = day.iso === selectedDate;
+                    return (
+                      <button
+                        key={day.iso}
+                        type="button"
+                        onClick={() => handleSelectDate(day.iso)}
+                        className={`min-w-[72px] px-3 py-2.5 rounded-lg border text-center transition-colors shrink-0 ${
                           isSelected
-                            ? 'bg-[#0F4C5C] text-white'
-                            : 'bg-[#EEF1F4] text-slate-800'
+                            ? 'bg-[#0F4C5C] border-[#0F4C5C] text-white'
+                            : day.isSunday
+                              ? 'bg-slate-50 border-slate-200 text-slate-400'
+                              : 'bg-white border-slate-200 text-slate-900 hover:border-slate-400'
                         }`}
                       >
-                        {isSelected ? 'Selected' : 'Select Service'}
-                      </span>
-                    </button>
-                  );
-                })}
+                        <div
+                          className={`text-xs ${
+                            isSelected ? 'text-white/80' : 'text-slate-500'
+                          }`}
+                        >
+                          {day.dayName}
+                        </div>
+                        <div className="font-mono-tabular text-base font-semibold mt-0.5">
+                          {day.dayNum}
+                        </div>
+                        <div
+                          className={`text-[11px] ${
+                            isSelected ? 'text-white/80' : 'text-slate-500'
+                          }`}
+                        >
+                          {day.isSunday ? 'Closed' : day.monthShort}
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {slotLoadError && (
+                  <div className="p-3.5 rounded-lg border border-amber-200 bg-amber-50 text-sm text-amber-900">
+                    {slotLoadError}
+                  </div>
+                )}
+
+                {loadingSlots ? (
+                  <div className="py-8 text-center text-sm text-slate-500">
+                    Checking real-time availability for {formatDateReadable(selectedDate)}...
+                  </div>
+                ) : (
+                  <div className="space-y-5">
+                    {renderSlotGrid(morningSlots, 'Morning Session')}
+                    {renderSlotGrid(afternoonSlots, 'Afternoon & Evening Session')}
+                  </div>
+                )}
               </div>
             </div>
           )}
 
           {step === 2 && (
-            <div className="space-y-6">
-              <div className="flex items-center justify-between gap-4">
-                <div>
-                  <h3 className="text-xl font-semibold tracking-tight text-slate-900">
-                    Choose Clinician
-                  </h3>
-                  <p className="text-sm text-slate-600 mt-1">
-                    Available clinicians for {selectedService.name}.
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setStep(1)}
-                  className="text-xs font-medium text-slate-600 hover:text-slate-900 underline whitespace-nowrap shrink-0"
-                >
-                  Change Service
-                </button>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {eligibleDentists.map((dentist) => {
-                  const isSelected = dentist.id === selectedDentist.id;
-                  const showFallback = !dentist.portraitUrl || brokenPortraits[dentist.id];
-
-                  return (
-                    <button
-                      key={dentist.id}
-                      type="button"
-                      onClick={() => handleSelectDentist(dentist.id)}
-                      className={`text-left p-5 rounded-xl border transition-colors flex flex-col justify-between gap-4 ${
-                        isSelected
-                          ? 'border-[#0F4C5C] bg-[#0F4C5C]/[0.03]'
-                          : 'border-slate-200 bg-white hover:border-slate-400'
-                      }`}
-                    >
-                      <div className="space-y-3">
-                        <div className="flex items-center gap-4">
-                          {showFallback ? (
-                            <div className="w-14 h-14 rounded-lg bg-[#0F4C5C] text-white flex items-center justify-center font-display text-base font-semibold shrink-0">
-                              {dentist.initials}
-                            </div>
-                          ) : (
-                            <img
-                              src={dentist.portraitUrl}
-                              alt={`${dentist.name}, ${dentist.role}`}
-                              referrerPolicy="no-referrer"
-                              onError={() =>
-                                setBrokenPortraits((prev) => ({ ...prev, [dentist.id]: true }))
-                              }
-                              className="w-14 h-14 rounded-lg object-cover bg-slate-100 shrink-0"
-                            />
-                          )}
-                          <div className="min-w-0">
-                            <div className="text-base font-semibold text-slate-900 truncate">
-                              {dentist.name}
-                            </div>
-                            <div className="text-xs text-slate-500 mt-0.5">
-                              {dentist.credentials}
-                            </div>
-                          </div>
-                        </div>
-
-                        <div className="text-xs text-slate-500">
-                          {dentist.experienceLabel} · {dentist.workingDaysLabel}
-                        </div>
-
-                        <p className="text-sm text-slate-600 leading-relaxed">{dentist.bio}</p>
-                      </div>
-
-                      <div className="flex items-center justify-between pt-3 border-t border-slate-100 text-xs font-medium">
-                        <span className="text-slate-500">
-                          {dentist.slotTimes.length} daily slots
-                        </span>
-                        <span className="text-[#0F4C5C]">
-                          {isSelected ? 'Selected — View Times' : 'View Available Times'}
-                        </span>
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-
-          {step === 3 && (
-            <div className="space-y-6">
-              <div className="flex items-center justify-between gap-4">
-                <div>
-                  <h3 className="text-xl font-semibold tracking-tight text-slate-900">
-                    Select Date & Available Time Slot
-                  </h3>
-                  <p className="text-sm text-slate-600 mt-1">
-                    Showing live open slots for {selectedDentist.name}.
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setStep(2)}
-                  className="text-xs font-medium text-slate-600 hover:text-slate-900 underline whitespace-nowrap shrink-0"
-                >
-                  Change Clinician
-                </button>
-              </div>
-
-              <div className="flex items-center gap-2 overflow-x-auto pb-2">
-                {clinicDays.map((day) => {
-                  const isSelected = day.iso === selectedDate;
-                  return (
-                    <button
-                      key={day.iso}
-                      type="button"
-                      onClick={() => handleSelectDate(day.iso)}
-                      className={`min-w-[72px] px-3 py-2.5 rounded-lg border text-center transition-colors shrink-0 ${
-                        isSelected
-                          ? 'bg-[#0F4C5C] border-[#0F4C5C] text-white'
-                          : day.isSunday
-                            ? 'bg-slate-50 border-slate-200 text-slate-400'
-                            : 'bg-white border-slate-200 text-slate-900 hover:border-slate-400'
-                      }`}
-                    >
-                      <div
-                        className={`text-xs ${
-                          isSelected ? 'text-white/80' : 'text-slate-500'
-                        }`}
-                      >
-                        {day.dayName}
-                      </div>
-                      <div className="font-mono-tabular text-base font-semibold mt-0.5">
-                        {day.dayNum}
-                      </div>
-                      <div
-                        className={`text-[11px] ${
-                          isSelected ? 'text-white/80' : 'text-slate-500'
-                        }`}
-                      >
-                        {day.isSunday ? 'Closed' : day.monthShort}
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-
-              {slotLoadError && (
-                <div className="p-3.5 rounded-lg border border-amber-200 bg-amber-50 text-sm text-amber-900">
-                  {slotLoadError}
-                </div>
-              )}
-
-              {loadingSlots ? (
-                <div className="py-10 text-center text-sm text-slate-500">
-                  Checking real-time availability for {formatDateReadable(selectedDate)}...
-                </div>
-              ) : (
-                <div className="space-y-6 pt-2">
-                  {renderSlotGrid(morningSlots, 'Morning Session')}
-                  {renderSlotGrid(afternoonSlots, 'Afternoon & Evening Session')}
-                </div>
-              )}
-            </div>
-          )}
-
-          {step === 4 && (
             <form onSubmit={handleSubmitBooking} className="space-y-5">
               <div className="flex items-center justify-between gap-4">
                 <div>
                   <h3 className="text-xl font-semibold tracking-tight text-slate-900">
-                    Patient Details & Pre-Consultation Context
+                    Patient Details &amp; WhatsApp Confirmation
                   </h3>
                   <p className="text-sm text-slate-600 mt-1">
                     Reserves your slot online and prepares a structured summary for Dr. M. Younis’s
@@ -840,10 +864,10 @@ export const AppointmentBookingSystem: React.FC<AppointmentBookingSystemProps> =
                 </div>
                 <button
                   type="button"
-                  onClick={() => setStep(3)}
+                  onClick={() => setStep(1)}
                   className="text-xs font-medium text-slate-600 hover:text-slate-900 underline whitespace-nowrap shrink-0"
                 >
-                  Change Time
+                  Change Slot
                 </button>
               </div>
 
@@ -1007,7 +1031,9 @@ export const AppointmentBookingSystem: React.FC<AppointmentBookingSystemProps> =
                 <Stethoscope className="w-4 h-4 text-[#0F4C5C] mt-0.5 shrink-0" />
                 <div>
                   <dt className="text-xs text-slate-500">Service</dt>
-                  <dd className="font-medium text-slate-900 mt-0.5">{selectedService.name}</dd>
+                  <dd className="font-medium text-slate-900 mt-0.5 break-words">
+                    {effectiveServiceName}
+                  </dd>
                   <dd className="text-xs text-slate-500 font-mono-tabular mt-0.5">
                     {selectedService.durationMinutes} min · {selectedService.feeEstimate}
                   </dd>

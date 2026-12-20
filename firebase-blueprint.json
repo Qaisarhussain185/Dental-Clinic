@@ -297,6 +297,77 @@
         }
       },
       "required": ["email", "displayName", "createdAt"]
+    },
+    "PatientVideoReview": {
+      "title": "PatientVideoReview",
+      "description": "Publicly readable verified patient video testimonial shown in the homepage 9:16 carousel. Managed strictly by verified clinic staff.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "Short headline for the patient video review card.",
+          "minLength": 2,
+          "maxLength": 90
+        },
+        "patientLabel": {
+          "type": "string",
+          "description": "Public non-PII attribution label (e.g., Rawalpindi Full-Arch Patient).",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "serviceId": {
+          "type": "string",
+          "description": "Service ID linking the review card Book Similar Visit button to booking.",
+          "minLength": 2,
+          "maxLength": 64,
+          "pattern": "^[a-z0-9-]+$"
+        },
+        "stageLabel": {
+          "type": "string",
+          "description": "Optional clinical stage note (e.g., Day 3 Review).",
+          "maxLength": 40
+        },
+        "caption": {
+          "type": "string",
+          "description": "Optional concise outcome summary shown below the title.",
+          "maxLength": 180
+        },
+        "videoUrl": {
+          "type": "string",
+          "description": "HTTPS video URL (Instagram Reel/Post, YouTube/Shorts, Vimeo, or direct MP4/WebM).",
+          "minLength": 10,
+          "maxLength": 300,
+          "pattern": "^https://.*"
+        },
+        "sortOrder": {
+          "type": "integer",
+          "description": "Display order in the horizontal carousel (0 to 999)."
+        },
+        "published": {
+          "type": "boolean",
+          "description": "Whether this video review is visible on the public homepage."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the review was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the review was last updated."
+        }
+      },
+      "required": [
+        "title",
+        "patientLabel",
+        "serviceId",
+        "videoUrl",
+        "sortOrder",
+        "published",
+        "createdAt",
+        "updatedAt"
+      ]
     }
   },
   "firestore": {
@@ -315,6 +386,10 @@
     "/admins/{uid}": {
       "schema": { "$ref": "#/entities/AdminUser" },
       "description": "Staff allowlist for accessing the Front Desk Diary."
+    },
+    "/patientVideoReviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/PatientVideoReview" },
+      "description": "Verified patient video reviews displayed in the homepage 9:16 carousel (published items public; CRUD staff-only)."
     }
   }
 }

@@ -7,7 +7,6 @@ import type {
   DentalService,
   Dentist,
   FirstVisitStep,
-  InstagramFeedbackStory,
   PatientConcern,
   ReferralSource,
   SterilizationEquipmentItem,
@@ -30,11 +29,11 @@ export const DEFAULT_CLINIC_SETTINGS: ClinicWhatsAppSettings = {
   clinicName: 'Family Dental Clinic & International Basal Implants Center',
   frontDeskHours: 'Mon – Sat · 11:00 – 21:00 · Off: Sun',
   introVideoUrl: '',
-  introVideoTitle: 'Dr. M. Younis — Fixed Teeth in 3–7 Days Without Surgery or Bone Grafting',
+  introVideoTitle: 'Dr. M. Younis — Fixed Teeth in 3–7 Days for Suitable Patients',
   clinicAddress: 'Gulzar-e-Quaid, Rawalpindi',
   clinicLandmarks: 'Front Desk Landline: 051-5191754 · GPS: 33°36\'02.1"N 73°07\'39.3"E',
   googleMapsUrl: 'https://www.google.com/maps/search/?api=1&query=33.600583,73.127583',
-  instagramHandle: '@dryounasbaloch',
+  instagramHandle: '@drmyounis',
   instagramProfileUrl: '',
   instagramReelUrls: DEFAULT_TESTIMONIAL_REEL_URLS,
   facebookHandle: 'Family Dental Clinic & International Basal Implants Center',
@@ -75,9 +74,9 @@ export const CLINIC_SERVICES: DentalService[] = [
     durationMinutes: 60,
     feeEstimate: 'PKR 500k–1.5M+ Scope',
     summary:
-      'Minimally invasive immediate-load full-arch restoration anchored in dense cortical bone—without surgical cuts, bone grafting, sinus lifting, or ridge splitting.',
+      'Immediate-load full-arch restoration anchored in dense cortical bone—often avoids grafts and sinus lifts in suitable patients.',
     overview:
-      'Designed specifically for patients with severe jawbone atrophy or failing teeth. Instead of relying on soft spongy bone that requires painful grafting, Dr. M. Younis anchors biomechanically engineered basal implants into the dense cortical bone layer—delivering fixed functional teeth in 3 to 7 days with zero surgical cuts, sinus lifts, or ridge splitting.',
+      'Designed for patients with jawbone loss or failing teeth. Dr. M. Younis anchors basal implants into the dense cortical bone layer—often avoiding grafts and sinus lifts, with fixed functional teeth in 3–7 days for suitable patients.',
     idealFor: [
       'Patients rejected by traditional implantologists due to "insufficient jawbone"',
       'Long-term denture wearers tired of denture glue, slipping, and sore gums',
@@ -85,19 +84,19 @@ export const CLINIC_SERVICES: DentalService[] = [
     ],
     steps: [
       {
-        title: 'Day 1: Cortical Mapping & Minimally Invasive Placement',
+        title: 'Day 1: Cortical Mapping & Implant Placement',
         detail:
-          'Digital bone evaluation and gentle placement of smooth-surface basal implants directly into dense cortical bone—zero surgical cuts, sinus lifts, ridge splitting, or bone grafts.',
+          'Digital bone evaluation and placement of smooth-surface basal implants into dense cortical bone—often avoids grafts and sinus lifts in suitable patients.',
       },
       {
         title: 'Day 2–3: Rigid Framework & Bite Alignment',
         detail:
-          'Precision impressions and rigid cross-arch splinting so forces distribute safely across the cortical foundation.',
+          'Precision impressions and rigid cross-arch splinting so forces distribute across the cortical foundation.',
       },
       {
         title: 'Day 3–7: Permanent Fixed Bridge Delivery',
         detail:
-          'Your natural-looking fixed teeth are secured, restoring confident smiling and functional chewing within 3 to 7 days.',
+          'Your natural-looking fixed teeth are secured within 3–7 days for suitable patients.',
       },
     ],
     aftercare:
@@ -106,12 +105,12 @@ export const CLINIC_SERVICES: DentalService[] = [
       {
         question: 'Why did another dentist tell me I need bone grafting, ridge splitting, or a sinus lift?',
         answer:
-          'Conventional two-piece implants rely on softer cancellous (spongy) bone, which shrinks after tooth loss. Corticobasal implants anchor deeper in the dense cortical bone plate, which remains stable in 99% of bone-atrophy cases.',
+          'Conventional two-piece implants rely on softer cancellous (spongy) bone, which shrinks after tooth loss. Corticobasal implants anchor deeper in the dense cortical bone plate. May suit some patients with severe bone loss, after an examination.',
       },
       {
         question: 'Is immediate 3–7 day loading clinically safe?',
         answer:
-          'Yes. When implants engage dense cortical bone and are rigidly splinted together without surgical cuts or graft delay, micromotion is controlled—supporting predictable long-term integration.',
+          'It can suit some patients, but not everyone. Like all implant treatment, it has risks, including implant failure and infection. Dr. Younis will explain the risks and other options before you decide.',
       },
     ],
     eligibleDentistIds: ['dr-younas-baloch'],
@@ -125,7 +124,7 @@ export const CLINIC_SERVICES: DentalService[] = [
     summary:
       'Specialized minimally invasive rescue for loose removable dentures, failing bridges, or rejected conventional implants.',
     overview:
-      'Many patients arrive after years of denture adhesives or failed conventional implants that suffered peri-implantitis or graft failure. Backed by 25 years in clinical dentistry, Dr. M. Younis evaluates remaining basal bone and replaces unstable prosthetics with fixed, non-removable teeth in 3 to 7 days.',
+      'Many patients arrive after years of denture adhesives or failed conventional implants affected by gum infection or graft failure. Backed by 25 years in clinical dentistry, Dr. M. Younis evaluates remaining basal bone and discusses options for fixed, non-removable teeth in 3–7 days for suitable patients.',
     idealFor: [
       'Patients hiding their smile in family photos due to loose dentures',
       'Failed conventional implants or resorbed bone grafts',
@@ -140,7 +139,7 @@ export const CLINIC_SERVICES: DentalService[] = [
       {
         title: 'Minimally Invasive Cortical Anchoring',
         detail:
-          'Clear compromised fixtures safely and place smooth-surface cortical implants without bone grafting or ridge splitting.',
+          'Clear compromised fixtures safely and place smooth-surface cortical implants—often avoids grafts and sinus lifts in suitable patients.',
       },
       {
         title: 'Fixed Functional Bridge Within 3–7 Days',
@@ -193,7 +192,7 @@ export const CLINIC_SERVICES: DentalService[] = [
       {
         title: 'Clear Roadmap & Fee Breakdown',
         detail:
-          'Receive a written treatment plan, case timeline (3–5 days), and transparent investment estimate.',
+          'Receive a written treatment plan, case timeline (3–7 days for suitable patients), and transparent investment estimate.',
       },
     ],
     aftercare:
@@ -219,7 +218,7 @@ export const CLINIC_SERVICES: DentalService[] = [
     durationMinutes: 60,
     feeEstimate: 'Partial Arch Bridge',
     summary:
-      'Fixed multi-tooth bridge restoration on cortical implants—restoring chewing power on back molars or front teeth in 3–5 days.',
+      'Fixed multi-tooth bridge restoration on cortical implants—restoring chewing power on back molars or front teeth in 3–7 days for suitable patients.',
     overview:
       'When three or more adjacent teeth are missing, chewing shifts unevenly onto remaining teeth, accelerating wear and fracture. Segmental basal implants provide an independent fixed bridge anchored in cortical bone without grinding down healthy neighboring teeth.',
     idealFor: [
@@ -234,10 +233,10 @@ export const CLINIC_SERVICES: DentalService[] = [
       },
       {
         title: 'Basal Implant Placement',
-        detail: 'Minimally invasive cortical engagement without open sinus elevation.',
+        detail: 'Cortical engagement that often avoids grafts and sinus lifts in suitable patients.',
       },
       {
-        title: 'Fixed Bridge Delivery (3–5 Days)',
+        title: 'Fixed Bridge Delivery (3–7 Days for Suitable Patients)',
         detail: 'Rigid splinted ceramic/acrylic bridge restored to natural chewing function.',
       },
     ],
@@ -264,7 +263,7 @@ export const CLINIC_SERVICES: DentalService[] = [
     durationMinutes: 45,
     feeEstimate: 'Tooth Preservation',
     summary:
-      'Pain-free endodontic therapy and shade-matched composite fillings to preserve salvageable natural teeth.',
+      'Endodontic therapy under local anesthesia and shade-matched composite fillings to preserve salvageable natural teeth.',
     overview:
       'Before recommending extractions or implants, we evaluate every tooth for preservation. Salvageable teeth with deep cavities or nerve inflammation are treated comfortably with rotary root canal care and bonded composite restorations.',
     idealFor: [
@@ -489,17 +488,312 @@ export const CLINIC_SERVICES: DentalService[] = [
   },
 ];
 
+export const OTHER_DENTAL_SERVICE_ID = 'other-dental';
+
+export interface BookingConsultationOption {
+  id: string;
+  name: string;
+  durationMinutes: number;
+  feeEstimate: string;
+  defaultConcern: PatientConcern;
+  eligibleDentistIds: string[];
+  isOther?: boolean;
+}
+
+export interface BookingConsultationGroup {
+  label: string;
+  options: BookingConsultationOption[];
+}
+
+const BOTH_CLINICIANS = ['dr-younas-baloch', 'associate-dental-surgeon'];
+const IMPLANT_CLINICIAN = ['dr-younas-baloch'];
+
+export const BOOKING_CONSULTATION_GROUPS: BookingConsultationGroup[] = [
+  {
+    label: 'Implants & Denture Rescue',
+    options: [
+      {
+        id: 'corticobasal-full-arch',
+        name: 'Full-Mouth Corticobasal Implants (Fixed Teeth in 3–7 Days)',
+        durationMinutes: 60,
+        feeEstimate: 'PKR 500k–1.5M+ Scope',
+        defaultConcern: 'no_bone_rejected',
+        eligibleDentistIds: IMPLANT_CLINICIAN,
+      },
+      {
+        id: 'failed-implant-rescue',
+        name: 'Failed Implant & Loose Denture Rescue',
+        durationMinutes: 45,
+        feeEstimate: 'Case-Based Assessment',
+        defaultConcern: 'loose_dentures',
+        eligibleDentistIds: IMPLANT_CLINICIAN,
+      },
+      {
+        id: 'corticobasal-consultation',
+        name: '3–7 Day Basal Implant & Bone Assessment',
+        durationMinutes: 45,
+        feeEstimate: 'Consultation & Bone Review',
+        defaultConcern: 'no_bone_rejected',
+        eligibleDentistIds: IMPLANT_CLINICIAN,
+      },
+      {
+        id: 'partial-basal-implants',
+        name: 'Segmental Basal Implants (3+ Missing Teeth)',
+        durationMinutes: 45,
+        feeEstimate: 'Per-Arch Clinical Plan',
+        defaultConcern: 'missing_teeth',
+        eligibleDentistIds: IMPLANT_CLINICIAN,
+      },
+      {
+        id: 'single-tooth-implant',
+        name: 'Single-Tooth Dental Implant',
+        durationMinutes: 45,
+        feeEstimate: 'Consultation Required',
+        defaultConcern: 'missing_teeth',
+        eligibleDentistIds: IMPLANT_CLINICIAN,
+      },
+      {
+        id: 'complete-partial-dentures',
+        name: 'Complete / Partial Dentures (Removable & Flexible)',
+        durationMinutes: 40,
+        feeEstimate: 'Consultation Required',
+        defaultConcern: 'loose_dentures',
+        eligibleDentistIds: BOTH_CLINICIANS,
+      },
+    ],
+  },
+  {
+    label: 'General & Preventive Dentistry',
+    options: [
+      {
+        id: 'general-dental-checkup',
+        name: 'General Dental Checkup & Consultation',
+        durationMinutes: 30,
+        feeEstimate: 'Consultation & Exam',
+        defaultConcern: 'general_care',
+        eligibleDentistIds: BOTH_CLINICIANS,
+      },
+      {
+        id: 'periodontal-hygiene',
+        name: 'Ultrasonic Scaling, Polishing & Gum Stabilization',
+        durationMinutes: 45,
+        feeEstimate: 'PKR 4,000–12,000',
+        defaultConcern: 'general_care',
+        eligibleDentistIds: BOTH_CLINICIANS,
+      },
+      {
+        id: 'digital-dental-xray',
+        name: 'Digital Dental X-Ray (OPG / Periapical)',
+        durationMinutes: 20,
+        feeEstimate: 'Diagnostic Scan',
+        defaultConcern: 'general_care',
+        eligibleDentistIds: BOTH_CLINICIANS,
+      },
+      {
+        id: 'tooth-colored-fillings',
+        name: 'Tooth-Colored Fillings & Cavity Care',
+        durationMinutes: 40,
+        feeEstimate: 'Consultation Required',
+        defaultConcern: 'general_care',
+        eligibleDentistIds: BOTH_CLINICIANS,
+      },
+      {
+        id: 'tooth-extraction',
+        name: 'Oral Surgery & Tooth Extraction',
+        durationMinutes: 40,
+        feeEstimate: 'Consultation Required',
+        defaultConcern: 'urgent_pain',
+        eligibleDentistIds: BOTH_CLINICIANS,
+      },
+      {
+        id: 'wisdom-tooth-extraction',
+        name: 'Wisdom Tooth Assessment & Extraction',
+        durationMinutes: 45,
+        feeEstimate: 'Consultation Required',
+        defaultConcern: 'urgent_pain',
+        eligibleDentistIds: BOTH_CLINICIANS,
+      },
+    ],
+  },
+  {
+    label: 'Root Canal & Restorative',
+    options: [
+      {
+        id: 'endodontic-restorative',
+        name: 'Root Canal Treatment (Endodontics)',
+        durationMinutes: 60,
+        feeEstimate: 'PKR 8,000–25,000',
+        defaultConcern: 'urgent_pain',
+        eligibleDentistIds: BOTH_CLINICIANS,
+      },
+      {
+        id: 'crowns-and-bridges',
+        name: 'Dental Crowns & Fixed Bridges (Zirconia / PFM)',
+        durationMinutes: 45,
+        feeEstimate: 'Consultation Required',
+        defaultConcern: 'missing_teeth',
+        eligibleDentistIds: BOTH_CLINICIANS,
+      },
+      {
+        id: 'broken-crown-repair',
+        name: 'Broken Crown, Bridge or Filling Repair',
+        durationMinutes: 35,
+        feeEstimate: 'Consultation Required',
+        defaultConcern: 'urgent_pain',
+        eligibleDentistIds: BOTH_CLINICIANS,
+      },
+      {
+        id: 'inlays-onlays-reconstruction',
+        name: 'Inlays, Onlays & Tooth Reconstruction',
+        durationMinutes: 50,
+        feeEstimate: 'Consultation Required',
+        defaultConcern: 'general_care',
+        eligibleDentistIds: BOTH_CLINICIANS,
+      },
+    ],
+  },
+  {
+    label: 'Cosmetic Dentistry & Smile Design',
+    options: [
+      {
+        id: 'hollywood-smile',
+        name: 'Hollywood Smile & Porcelain Veneers',
+        durationMinutes: 60,
+        feeEstimate: 'Custom Smile Plan',
+        defaultConcern: 'general_care',
+        eligibleDentistIds: BOTH_CLINICIANS,
+      },
+      {
+        id: 'teeth-whitening',
+        name: 'Professional Teeth Whitening / Bleaching',
+        durationMinutes: 45,
+        feeEstimate: 'Consultation Required',
+        defaultConcern: 'general_care',
+        eligibleDentistIds: BOTH_CLINICIANS,
+      },
+      {
+        id: 'smile-design-bonding',
+        name: 'Smile Design & Gap Closure (Bonding)',
+        durationMinutes: 45,
+        feeEstimate: 'Consultation Required',
+        defaultConcern: 'general_care',
+        eligibleDentistIds: BOTH_CLINICIANS,
+      },
+      {
+        id: 'gum-contouring',
+        name: 'Gum Contouring & Depigmentation',
+        durationMinutes: 45,
+        feeEstimate: 'Consultation Required',
+        defaultConcern: 'general_care',
+        eligibleDentistIds: BOTH_CLINICIANS,
+      },
+    ],
+  },
+  {
+    label: 'Braces, Aligners & Bite Care',
+    options: [
+      {
+        id: 'dental-aligners',
+        name: 'Fixed Braces & Clear Dental Aligners',
+        durationMinutes: 45,
+        feeEstimate: 'Orthodontic Plan',
+        defaultConcern: 'general_care',
+        eligibleDentistIds: BOTH_CLINICIANS,
+      },
+      {
+        id: 'pediatric-dentistry',
+        name: 'Pediatric / Kids Dentistry (Checkups & Sealants)',
+        durationMinutes: 30,
+        feeEstimate: 'Consultation Required',
+        defaultConcern: 'general_care',
+        eligibleDentistIds: BOTH_CLINICIANS,
+      },
+      {
+        id: 'retainers-orthodontic-followup',
+        name: 'Retainers & Orthodontic Follow-Up',
+        durationMinutes: 30,
+        feeEstimate: 'Consultation Required',
+        defaultConcern: 'general_care',
+        eligibleDentistIds: BOTH_CLINICIANS,
+      },
+      {
+        id: 'tmj-night-guard',
+        name: 'TMJ / Jaw Pain & Night Guard',
+        durationMinutes: 40,
+        feeEstimate: 'Consultation Required',
+        defaultConcern: 'urgent_pain',
+        eligibleDentistIds: BOTH_CLINICIANS,
+      },
+    ],
+  },
+  {
+    label: 'Urgent Dental Care',
+    options: [
+      {
+        id: 'urgent-relief',
+        name: 'Same-Day Toothache & Prosthetic Relief',
+        durationMinutes: 30,
+        feeEstimate: 'Emergency Exam',
+        defaultConcern: 'urgent_pain',
+        eligibleDentistIds: BOTH_CLINICIANS,
+      },
+      {
+        id: 'swelling-abscess-emergency',
+        name: 'Swelling, Abscess or Dental Emergency',
+        durationMinutes: 30,
+        feeEstimate: 'Urgent Assessment',
+        defaultConcern: 'urgent_pain',
+        eligibleDentistIds: BOTH_CLINICIANS,
+      },
+      {
+        id: 'chipped-knocked-out-tooth',
+        name: 'Chipped / Knocked-Out Tooth Care',
+        durationMinutes: 30,
+        feeEstimate: 'Urgent Assessment',
+        defaultConcern: 'urgent_pain',
+        eligibleDentistIds: BOTH_CLINICIANS,
+      },
+    ],
+  },
+  {
+    label: 'Other',
+    options: [
+      {
+        id: OTHER_DENTAL_SERVICE_ID,
+        name: 'Other (Describe Your Issue)',
+        durationMinutes: 30,
+        feeEstimate: 'Consultation & Assessment',
+        defaultConcern: 'general_care',
+        eligibleDentistIds: BOTH_CLINICIANS,
+        isOther: true,
+      },
+    ],
+  },
+];
+
+export const ALL_BOOKING_CONSULTATION_OPTIONS: BookingConsultationOption[] =
+  BOOKING_CONSULTATION_GROUPS.flatMap((group) => group.options);
+
+export function findBookingConsultationOption(id?: string | null): BookingConsultationOption {
+  if (id) {
+    const match = ALL_BOOKING_CONSULTATION_OPTIONS.find((opt) => opt.id === id);
+    if (match) return match;
+  }
+  return ALL_BOOKING_CONSULTATION_OPTIONS[0];
+}
+
 export const CLINIC_DENTISTS: Dentist[] = [
   {
     id: 'dr-younas-baloch',
     name: 'Dr. M. Younis',
-    credentials: 'BDS, RDS · Pioneer in Corticobasal Implantology in Pakistan',
+    credentials: 'BDS, RDS · Dental surgeon with a focus on basal implants',
     role: 'Principal Dental Surgeon & Corticobasal Implantologist',
-    specialty: 'Minimally Invasive Corticobasal Implants (3–7 Days) & Fixed Braces',
+    specialty: 'Corticobasal Implants (3–7 Days for Suitable Patients) & Fixed Braces',
     experienceLabel: '25 Years Clinical Experience',
     workingDaysLabel: 'Mon – Sat · 11:00 – 21:00',
     initials: 'MY',
-    bio: 'World-renowned pioneer of corticobasal implantology in Pakistan with 25 years in clinical dentistry and thousands of satisfied patients—delivering fixed teeth in 3–7 days without surgical cuts, bone grafting, sinus lifting, or ridge splitting, alongside fixed braces for crooked teeth.',
+    portraitUrl: '/src/assets/images/dr_m_younis_portrait_1797747423295.jpg',
+    bio: 'Dental surgeon with a focus on basal implants and 25 years in clinical dentistry—delivering fixed teeth in 3–7 days for suitable patients, often avoiding grafts and sinus lifts, alongside fixed braces for crooked teeth.',
     slotTimes: ['11:00', '12:00', '13:00', '14:00', '15:00', '16:30', '17:30', '18:30', '19:30', '20:30'],
   },
   {
@@ -520,44 +814,44 @@ export const CLINICAL_PROOF_METRICS = [
   {
     value: '3–7 Days',
     label: 'Fixed Bridge Delivery',
-    detail: 'Implant-supported fixed teeth delivered in 3 to 7 days without prolonged waiting times.',
+    detail: 'Implant-supported fixed teeth in 3–7 days for suitable patients.',
   },
   {
-    value: '0 Cuts',
-    label: 'No Graft or Sinus Lift',
-    detail: 'Minimally invasive basal protocol with zero bone grafting, sinus lifts, or ridge splitting.',
+    value: 'Often No Bone Graft',
+    label: 'Bone Graft & Sinus Lift',
+    detail: 'Many suitable patients can avoid a bone graft or sinus lift.',
   },
   {
     value: '25 Years',
     label: 'Clinical Dentistry',
-    detail: 'Pioneer of corticobasal implantology in Pakistan with thousands of satisfied patients.',
+    detail: 'Dental surgeon with a focus on basal implants.',
   },
   {
-    value: '98%+',
-    label: 'Cortical Integration',
-    detail: 'Rigid cross-arch splinting into dense, resorption-resistant basal cortical bone.',
+    value: 'Free X-Ray Check',
+    label: 'WhatsApp Pre-Check',
+    detail: 'Send your existing X-ray on WhatsApp before you travel.',
   },
 ];
 
 export const DOCTOR_PROFILE = {
   name: 'Dr. M. Younis',
-  credentials: 'World-Renowned Dentist · Pioneer of Corticobasal Implantology in Pakistan',
-  experienceYears: '25 Years in Clinical Dentistry · Thousands of Satisfied Patients',
+  credentials: 'Dental surgeon with a focus on basal implants',
+  experienceYears: '25 Years in Clinical Dentistry',
   teamSummary: 'Family Dental Clinic & International Basal Implants Center, Rawalpindi',
   headline:
-    'Implant-supported fixed teeth in 3 to 7 days without surgical cuts, bone grafting, or sinus lifting.',
+    'Implant-supported fixed teeth in 3–7 days for suitable patients, often avoiding grafts and sinus lifts.',
   biography: [
-    'Dr. M. Younis is a world-renowned dentist and the pioneer of corticobasal implantology in Pakistan, practicing at Family Dental Clinic & International Basal Implants Center in Gulzar-e-Quaid, Rawalpindi. With 25 years in clinical dentistry and thousands of satisfied patients, he delivers implant-supported fixed teeth in only 3 to 7 days without surgical cuts, bone grafting, sinus lifting, ridge splitting, or prolonged waiting times.',
-    'A strong advocate of minimally invasive procedures without unnecessary surgeries in dental implants, Dr. Younis also provides fixed braces treatment for patients with malaligned and crooked teeth, alongside cosmetic smile design and tooth-preserving restorative care. His clinic’s social media channels showcase hundreds of verified patient feedback videos reflecting lasting clinical satisfaction.',
+    'Dr. M. Younis is a dental surgeon with a focus on basal implants, practicing at Family Dental Clinic & International Basal Implants Center in Gulzar-e-Quaid, Rawalpindi. With 25 years in clinical dentistry, he plans implant-supported fixed teeth in 3–7 days for suitable patients, often avoiding grafts and sinus lifts.',
+    'Focused on careful case selection and conservative planning in dental implants, Dr. Younis also provides fixed braces treatment for patients with malaligned and crooked teeth, alongside cosmetic smile design and tooth-preserving restorative care. His clinic’s social media channels share patient feedback videos and treatment walkthroughs.',
   ],
   clinicalFocusAreas: [
     {
       title: 'Corticobasal Fixed Teeth in 3–7 Days',
-      detail: 'Immediate-load basal implants without surgical cuts, bone grafting, sinus lifts, or ridge splitting.',
+      detail: 'Immediate-load basal implants that often avoid grafts and sinus lifts in suitable patients.',
     },
     {
-      title: 'Minimally Invasive Implant Rescue',
-      detail: 'Replacing loose dentures or failed conventional implants without unnecessary invasive surgeries.',
+      title: 'Implant & Denture Evaluation',
+      detail: 'Options for replacing loose dentures or failed conventional implants after a clinical exam.',
     },
     {
       title: 'Fixed Braces & Orthodontic Alignment',
@@ -609,29 +903,29 @@ export const DOCTOR_VIDEO_CHAPTERS: DoctorVideoChapter[] = [
     id: 'why-no-bone-graft',
     number: '01',
     duration: '02:45',
-    title: 'Fixed Teeth Without Bone Grafting, Sinus Lifting, or Ridge Splitting',
-    topicTag: 'Minimally Invasive Protocol',
+    title: 'When Basal Implants May Avoid Bone Grafting or Sinus Lifts',
+    topicTag: 'Treatment Planning',
     summary:
-      'Dr. M. Younis explains why unnecessary surgical cuts, donor grafts, and sinus lifts are avoided by engaging the dense cortical bone plate available in nearly every patient.',
+      'Dr. M. Younis explains how engaging the dense cortical bone plate often avoids grafts and sinus lifts in suitable patients.',
     keyTakeaways: [
-      'Zero surgical cuts, bone grafting, sinus lifts, or ridge splitting',
-      'How cortical anchorage achieves primary stability on Day 1',
-      '25 years of clinical experience across thousands of satisfied patients',
+      'Often avoids grafts and sinus lifts in suitable patients',
+      'How cortical anchorage supports stability on Day 1',
+      '25 years of clinical dentistry experience',
     ],
     linkedServiceId: 'corticobasal-consultation',
   },
   {
-    id: 'inside-72-hour-protocol',
+    id: 'inside-implant-protocol',
     number: '02',
     duration: '03:20',
-    title: 'Inside the 3 to 7 Day Corticobasal Implant Timeline',
+    title: 'Inside the 3–7 Day Corticobasal Implant Timeline',
     topicTag: 'Treatment Walkthrough',
     summary:
-      'A step-by-step clinical walkthrough of placement, rigid framework splinting, and final fixed bridge delivery—eliminating 6 to 12 months of waiting.',
+      'A step-by-step clinical walkthrough of placement, rigid framework splinting, and final fixed bridge delivery in 3–7 days for suitable patients.',
     keyTakeaways: [
-      'Day 1: Minimally invasive placement in dense basal bone',
+      'Day 1: Implant placement in dense basal bone',
       'Day 2–3: Rigid cross-arch splinting & natural bite alignment',
-      'Day 3–7: Permanent fixed teeth delivered without removable plates',
+      'Day 3–7: Fixed teeth delivered for suitable patients',
     ],
     linkedServiceId: 'corticobasal-full-arch',
   },
@@ -639,14 +933,14 @@ export const DOCTOR_VIDEO_CHAPTERS: DoctorVideoChapter[] = [
     id: 'denture-to-fixed-teeth',
     number: '03',
     duration: '02:55',
-    title: 'Fixed Braces, Denture Rescue & Real Clinic Feedback',
-    topicTag: 'Patient Satisfaction',
+    title: 'Fixed Braces, Denture Rescue & Patient Feedback',
+    topicTag: 'Patient Education',
     summary:
-      'See how Dr. M. Younis restores both fixed-bridge chewing confidence for denture wearers and balanced alignment through fixed braces for malaligned and crooked teeth.',
+      'See how Dr. M. Younis discusses fixed-bridge options for denture wearers and alignment through fixed braces for malaligned and crooked teeth.',
     keyTakeaways: [
-      'Smooth-neck basal implants built for comfortable everyday chewing',
+      'Smooth-neck basal implants designed for fixed bridges',
       'Fixed braces & alignment options for crooked and malaligned teeth',
-      'Thousands of satisfied patients documented across social channels',
+      'Patient walkthroughs shared on official social channels',
     ],
     linkedServiceId: 'dental-aligners',
   },
@@ -656,22 +950,17 @@ export const CORTICOBASAL_COMPARISON = [
   {
     dimension: 'Waiting Time to Fixed Teeth',
     traditional: '6 to 12+ months with multiple healing delays',
-    corticobasal: 'Fixed functional teeth delivered in 3 to 5 days (72-hour protocol)',
+    corticobasal: '3–7 days for suitable patients',
   },
   {
     dimension: 'Severe Jawbone Loss',
     traditional: 'Often rejected as "not enough bone" or pushed into bone grafting',
-    corticobasal: '99% of bone-atrophy cases qualify using dense cortical basal bone',
+    corticobasal: 'May suit some patients with severe bone loss, after an examination',
   },
   {
     dimension: 'Sinus Lifts & Bone Grafts',
     traditional: 'Frequent sinus lift surgery, donor grafts, and higher surgical cost',
-    corticobasal: 'Zero bone grafting or sinus lifts required',
-  },
-  {
-    dimension: 'Implant Surface & Peri-Implantitis',
-    traditional: 'Rough-threaded fixtures prone to plaque retention if gums recede',
-    corticobasal: 'Smooth, polished cortical neck engineered to resist bacterial buildup',
+    corticobasal: 'Often avoids grafts and sinus lifts in suitable patients',
   },
 ];
 
@@ -679,17 +968,17 @@ export const CLINIC_OBJECTIONS_FAQ = [
   {
     question: 'Why did another dentist tell me I do not have enough bone for implants?',
     answer:
-      'Conventional implants are placed into the upper spongy (cancellous) jawbone, which melts away quickly after teeth are lost or under long-term dentures. Corticobasal implants anchor deeper into the dense basal cortical bone layer—which almost never resorbs.',
+      'Conventional implants are placed into the upper spongy (cancellous) jawbone, which shrinks after teeth are lost or under long-term dentures. Corticobasal implants anchor deeper into the dense basal cortical bone layer. May suit some patients with severe bone loss, after an examination.',
   },
   {
-    question: 'Is immediate 72-hour loading actually safe, or is it rushed?',
+    question: 'Is immediate 3–7 day loading actually safe, or is it rushed?',
     answer:
-      'Immediate loading is biomechanically safe precisely because basal implants engage hard cortical bone (high primary stability) and are rigidly splinted together with a fixed bridge within 72 hours, preventing micromotion during healing.',
+      'It can suit some patients, but not everyone. Like all implant treatment, it has risks, including implant failure and infection. Dr. Younis will explain the risks and other options before you decide.',
   },
   {
     question: 'Can this replace loose dentures or rescue failed conventional implants?',
     answer:
-      'Yes. Full-arch corticobasal rehabilitation is specifically built for patients struggling with denture glue, gum ulcers, or failed traditional implants—giving you non-removable teeth you can chew apples and steaks with comfortably.',
+      'Yes, it may be an option after an examination. Full-arch corticobasal rehabilitation is designed for patients struggling with loose dentures or failed traditional implants.',
   },
   {
     question: 'What is the typical investment for full-mouth restoration?',
@@ -708,12 +997,12 @@ export const CASE_GALLERY_CATEGORIES: CaseGalleryCategory[] = [
 
 export const CLINICAL_CASE_STUDIES: ClinicalCaseStudy[] = [
   {
-    id: 'case-full-arch-72hr',
+    id: 'case-full-arch-basal',
     category: 'Corticobasal Implants',
     serviceId: 'corticobasal-full-arch',
-    title: 'Severe Upper & Lower Bone Loss Restored in 72 Hours',
+    title: 'Severe Upper & Lower Bone Loss Restored in 3–7 Days for Suitable Patients',
     patientProfile: 'Age 58 · Rejected by 2 clinics for sinus lift',
-    timeline: 'Delivered in 3 Days',
+    timeline: '3–7 days for suitable patients',
     beforeSummary:
       'Long-standing edentulism with advanced posterior jawbone resorption, failing root stumps, and inability to chew solid meals.',
     beforeClinicalSigns: [
@@ -722,10 +1011,10 @@ export const CLINICAL_CASE_STUDIES: ClinicalCaseStudy[] = [
       'Restricted to soft boiled foods and soups',
     ],
     afterOutcome:
-      '10 upper & 8 lower single-piece cortical basal implants engaged dense basal bone on Day 1; rigid cross-arch fixed zirconia bridge delivered on Day 3.',
+      'Single-piece cortical basal implants engaged dense basal bone, followed by a rigid cross-arch fixed zirconia bridge delivered in 3–7 days for suitable patients.',
     afterClinicalSpecs: [
-      'Zero bone grafting or sinus lift incisions',
-      'Full cross-arch splinting completed within 72 hours',
+      'Often avoids grafts and sinus lifts in suitable patients',
+      'Full cross-arch splinting completed in 3–7 days for suitable patients',
       'Balanced bilateral occlusion restored for normal dining',
     ],
     beforeImageUrl: '/src/assets/images/case_before_edentulous_1797607110480.jpg',
@@ -809,57 +1098,6 @@ export const CLINICAL_CASE_STUDIES: ClinicalCaseStudy[] = [
   },
 ];
 
-export const INSTAGRAM_FEEDBACK_STORIES: InstagramFeedbackStory[] = [
-  {
-    id: 'ig-feedback-1',
-    patientLabel: 'Haji M. Tariq · 64 yrs',
-    procedure: 'Full-Arch Corticobasal Implants',
-    serviceId: 'corticobasal-full-arch',
-    recordedStage: 'Recorded in Clinic · Day 3 Bridge Delivery',
-    headlineQuote:
-      '“Two clinics told me I needed painful sinus bone grafting first. Here I walked out with fixed teeth on Day 3.”',
-    beforeState: '11 years with shifting dentures & soft-food restrictions',
-    outcomeSummary: 'Fixed upper & lower cortical bridges with confident smiling at clinic chairside review',
-    clipDuration: '01:18',
-  },
-  {
-    id: 'ig-feedback-2',
-    patientLabel: 'Mrs. Shazia R. · 55 yrs',
-    procedure: 'Failed Implant & Denture Rescue',
-    serviceId: 'failed-implant-rescue',
-    recordedStage: 'Recorded in Clinic · 2-Week Follow-Up Check',
-    headlineQuote:
-      '“I stopped covering my mouth in family wedding photos. There is no palate plastic and nothing moves when I speak.”',
-    beforeState: 'Sore gums from adhesive & two prior failed conventional implants',
-    outcomeSummary: 'Palate-free rigid bridge verified on occlusion check with comfortable everyday chewing',
-    clipDuration: '01:04',
-  },
-  {
-    id: 'ig-feedback-3',
-    patientLabel: 'Kamran A. · 49 yrs',
-    procedure: 'Segmental Basal Implants',
-    serviceId: 'partial-basal-implants',
-    recordedStage: 'Recorded in Clinic · Day 4 Final Bite Check',
-    headlineQuote:
-      '“I flew in for the 72-hour protocol so I would not miss months of business travel. The whole timeline matched Day 1 to Day 4.”',
-    beforeState: '4 missing posterior molars causing one-sided jaw fatigue',
-    outcomeSummary: 'Fixed segmental basal bridge balanced against natural opposing teeth',
-    clipDuration: '00:56',
-  },
-  {
-    id: 'ig-feedback-4',
-    patientLabel: 'Dr. Sana & Nadia K. · Family Visit',
-    procedure: 'Hollywood Smile & Aligners',
-    serviceId: 'hollywood-smile',
-    recordedStage: 'Recorded in Clinic · Smile Reveal Mirror Check',
-    headlineQuote:
-      '“They showed us the trial smile shape before touching natural enamel—the shade looks genuinely like healthy teeth, not chalky.”',
-    beforeState: 'Intrinsic enamel discoloration & uneven incisal wear',
-    outcomeSummary: '10 natural-translucency E-max veneers & balanced gum symmetry',
-    clipDuration: '01:12',
-  },
-];
-
 export interface ParsedInstagramReel {
   originalUrl: string;
   embedUrl: string;
@@ -921,7 +1159,7 @@ export const STERILIZATION_EQUIPMENT_SHOWCASE: SterilizationEquipmentItem[] = [
     title: 'Monoblock Smooth-Neck Cortical Implants & Rigid Splinting',
     summary:
       'Single-piece biocompatible titanium fixtures with polished mucosal necks minimize bacterial plaque adherence while cross-arch rigid splinting distributes immediate chewing forces safely.',
-    patientBenefit: 'Enables 72-hour fixed bridge delivery with dramatically lower peri-implantitis risk.',
+    patientBenefit: 'Supports fixed bridge delivery in 3–7 days for suitable patients.',
     standardLabel: 'Monoblock Ti-6Al-4V',
   },
   {
@@ -972,19 +1210,19 @@ export const CLINIC_WIDE_FAQS: ClinicFaqEntry[] = [
     category: 'Implants & Bone Loss',
     question: 'Why did another dentist tell me I do not have enough bone for implants?',
     answer:
-      'Conventional implants rely on upper spongy (cancellous) jawbone, which shrinks rapidly after tooth loss or years under dentures. Corticobasal implants anchor deeper into the dense basal cortical bone layer—avoiding bone grafting, sinus lifting, and ridge splitting.',
+      'Conventional implants rely on upper spongy (cancellous) jawbone, which shrinks rapidly after tooth loss or years under dentures. Corticobasal implants anchor deeper into the dense basal cortical bone layer, which often avoids grafts and sinus lifts in suitable patients.',
   },
   {
     category: 'Implants & Bone Loss',
     question: 'Is immediate 3 to 7 day loading actually safe, or is it rushed?',
     answer:
-      'Immediate loading is biomechanically safe precisely because basal implants engage hard cortical bone (high primary stability) and are rigidly splinted together with a fixed bridge within 3–7 days, controlling micromotion without surgical cuts or prolonged waits.',
+      'It can suit some patients, but not everyone. Like all implant treatment, it has risks, including implant failure and infection. Dr. Younis will explain the risks and other options before you decide.',
   },
   {
     category: 'Implants & Bone Loss',
     question: 'Can diabetics or seniors (60–75+) receive corticobasal implants?',
     answer:
-      'Yes, provided blood sugar and blood pressure are medically controlled. Avoiding surgical cuts, sinus lifts, ridge splitting, and bone grafts significantly reduces surgical trauma and healing risk for older adults.',
+      'Some can, if their health condition is well controlled. Dr. Younis needs to review your medical history first.',
   },
   {
     category: 'First Visit & Scans',
@@ -996,7 +1234,7 @@ export const CLINIC_WIDE_FAQS: ClinicFaqEntry[] = [
     category: 'First Visit & Scans',
     question: 'I live outside Rawalpindi. How many clinic days are needed?',
     answer:
-      'Plan to visit during working hours (Mon–Sat, 11:00–21:00; Sunday off) across 3 to 7 days for minimally invasive placement, framework try-in, and final fixed bridge delivery.',
+      'Plan to visit during working hours (Mon–Sat, 11:00–21:00; Sunday off) across 3–7 days for suitable patients, including placement, framework try-in, and final fixed bridge delivery.',
   },
   {
     category: 'Safety & Comfort',
@@ -1008,7 +1246,7 @@ export const CLINIC_WIDE_FAQS: ClinicFaqEntry[] = [
     category: 'Safety & Comfort',
     question: 'Is the implant procedure painful? What anesthesia is used?',
     answer:
-      'Placement is performed minimally invasively under effective local anesthesia without surgical cuts, sinus-lift incisions, or donor-site bone harvests, so post-op discomfort is typically mild and well controlled.',
+      'Implant placement is a surgical procedure done under local anesthesia. Some pain and swelling can happen afterwards. Dr. Younis will explain what to expect in your case.',
   },
   {
     category: 'Fees & Follow-Up',
@@ -1096,8 +1334,22 @@ export function generateReferenceCode(): string {
   return code;
 }
 
-export function sanitizeWhatsAppDigits(phone: string): string {
-  return phone.replace(/\D/g, '');
+export function toWhatsAppNumber(phone: string): string {
+  let digits = String(phone ?? '').replace(/\D/g, '');
+  if (!digits) return '';
+  if (digits.startsWith('00')) {
+    digits = digits.slice(2);
+  }
+  if (digits.startsWith('92')) {
+    return digits;
+  }
+  if (digits.startsWith('0')) {
+    return `92${digits.slice(1)}`;
+  }
+  if (digits.length === 10 && digits.startsWith('3')) {
+    return `92${digits}`;
+  }
+  return digits;
 }
 
 export function buildFrontDeskWhatsAppMessage(
@@ -1165,13 +1417,13 @@ export function buildFrontDeskWhatsAppUrl(
   >
 ): string {
   const digits =
-    sanitizeWhatsAppDigits(clinicWhatsAppDigits) || DEFAULT_CLINIC_SETTINGS.whatsappNumber;
+    toWhatsAppNumber(clinicWhatsAppDigits) || DEFAULT_CLINIC_SETTINGS.whatsappNumber;
   const text = encodeURIComponent(buildFrontDeskWhatsAppMessage(booking));
   return `https://wa.me/${digits}?text=${text}`;
 }
 
 export function buildPatientReplyWhatsAppUrl(appointment: AppointmentRecord): string {
-  const digits = sanitizeWhatsAppDigits(appointment.patientPhone);
+  const digits = toWhatsAppNumber(appointment.patientPhone);
   const message = [
     `Assalam-o-Alaikum ${appointment.patientName},`,
     `Your consultation (${appointment.referenceCode}) with ${appointment.dentistName} is confirmed in our clinic diary for ${formatDateReadable(appointment.date)} at ${formatSlotDisplay(appointment.timeSlot)}.`,
@@ -1183,7 +1435,7 @@ export function buildPatientReplyWhatsAppUrl(appointment: AppointmentRecord): st
 }
 
 export function buildFollowUpRecoveryWhatsAppUrl(appointment: AppointmentRecord): string {
-  const digits = sanitizeWhatsAppDigits(appointment.patientPhone);
+  const digits = toWhatsAppNumber(appointment.patientPhone);
   const message = [
     `Assalam-o-Alaikum ${appointment.patientName},`,
     `This is the coordination desk at Family Dental Clinic & International Basal Implants Center following up on your recent consultation (${appointment.referenceCode}) regarding ${appointment.serviceName}.`,

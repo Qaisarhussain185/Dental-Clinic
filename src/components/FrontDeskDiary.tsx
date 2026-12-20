@@ -38,9 +38,12 @@ import {
   useServerDoctorVideo,
   type DoctorVideoSlotId,
 } from '../utils/localDoctorVideoStorage';
+import { PatientVideoReviewsManager } from './PatientVideoReviewsManager';
 import {
   ADMIN_EMAIL,
   db,
+  formatFirebaseAuthError,
+  type FormattedAuthError,
   handleFirestoreError,
   OperationType,
   signInStaffWithGoogle,
@@ -59,7 +62,7 @@ import {
   getUpcomingClinicDays,
   PATIENT_CONCERN_LABELS,
   REFERRAL_SOURCE_LABELS,
-  sanitizeWhatsAppDigits,
+  toWhatsAppNumber,
 } from '../data/clinicData';
 import type {
   AppointmentRecord,
@@ -104,7 +107,7 @@ export const FrontDeskDiary: React.FC<FrontDeskDiaryProps> = ({
   const [addressInput, setAddressInput] = useState(clinicSettings.clinicAddress ?? '');
   const [landmarksInput, setLandmarksInput] = useState(clinicSettings.clinicLandmarks ?? '');
   const [mapsUrlInput, setMapsUrlInput] = useState(clinicSettings.googleMapsUrl ?? '');
-  const [igHandleInput, setIgHandleInput] = useState(clinicSettings.instagramHandle ?? '@dryounasbaloch');
+  const [igHandleInput, setIgHandleInput] = useState(clinicSettings.instagramHandle ?? '@drmyounis');
   const [igProfileInput, setIgProfileInput] = useState(clinicSettings.instagramProfileUrl ?? '');
   const [igReelsInput, setIgReelsInput] = useState(clinicSettings.instagramReelUrls ?? '');
   const [fbHandleInput, setFbHandleInput] = useState(
@@ -134,31 +137,40 @@ export const FrontDeskDiary: React.FC<FrontDeskDiaryProps> = ({
   const [localVideoError, setLocalVideoError] = useState<string | null>(null);
   const [localVideoStatus, setLocalVideoStatus] = useState<string | null>(null);
   const [signingIn, setSigningIn] = useState(false);
-  const [authError, setAuthError] = useState<string | null>(null);
+  const signingInRef = useRef(false);
+  const [authError, setAuthError] = useState<FormattedAuthError | null>(null);
 
   const handleStaffSignIn = async () => {
+    if (signingInRef.current) return;
+    signingInRef.current = true;
     setAuthError(null);
     setSigningIn(true);
     try {
       await signInStaffWithGoogle();
+      setPermissionDenied(false);
     } catch (err) {
-      const msg = err instanceof Error ? err.message : String(err);
-      if (msg.includes('popup-closed-by-user') || msg.includes('cancelled-popup-request') || msg.includes('AbortError')) {
-        setAuthError('Google sign-in popup was closed before completing. Please try again.');
-      } else {
-        setAuthError('Could not complete Google sign-in. Allow popups for this preview and try again.');
-      }
+      const formatted = formatFirebaseAuthError(err);
+      console.error('Staff Google sign-in failed:', formatted.code, err);
+      setAuthError(formatted);
     } finally {
+      signingInRef.current = false;
       setSigningIn(false);
     }
   };
 
   const handleStaffSignOut = async () => {
+    setAuthError(null);
+    setPermissionDenied(false);
     try {
       await signOutStaff();
     } catch {
       // Ignore transient sign-out abort
     }
+  };
+
+  const handleSwitchGoogleAccount = () => {
+    // Trigger signInWithPopup synchronously inside the click gesture so popup blockers do not fire.
+    void handleStaffSignIn();
   };
 
   useEffect(() => {
@@ -301,7 +313,7 @@ export const FrontDeskDiary: React.FC<FrontDeskDiaryProps> = ({
     setAddressInput(clinicSettings.clinicAddress ?? '');
     setLandmarksInput(clinicSettings.clinicLandmarks ?? '');
     setMapsUrlInput(clinicSettings.googleMapsUrl ?? '');
-    setIgHandleInput(clinicSettings.instagramHandle ?? '@dryounasbaloch');
+    setIgHandleInput(clinicSettings.instagramHandle ?? '@drmyounis');
     setIgProfileInput(clinicSettings.instagramProfileUrl ?? '');
     setIgReelsInput(clinicSettings.instagramReelUrls ?? '');
     setFbHandleInput(
@@ -418,7 +430,7 @@ export const FrontDeskDiary: React.FC<FrontDeskDiaryProps> = ({
   const handleSaveWhatsAppSettings = async (e: React.FormEvent) => {
     e.preventDefault();
     setSettingsSavedMsg(null);
-    const digits = sanitizeWhatsAppDigits(whatsappInput);
+    const digits = toWhatsAppNumber(whatsappInput);
     if (digits.length < 7 || digits.length > 15) {
       setSettingsSavedMsg('Enter a valid international WhatsApp number (7–15 digits).');
       return;
@@ -570,7 +582,27 @@ export const FrontDeskDiary: React.FC<FrontDeskDiaryProps> = ({
             WhatsApp.
           </p>
           {authError && (
-            <p className="text-xs text-red-700 font-medium">{authError}</p>
+            <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 space-y-1.5 text-xs text-red-800">
+              <p className="font-medium leading-relaxed">{authError.message}</p>
+              <div className="flex flex-wrap items-center gap-3 text-[11px] text-red-700/90">
+                {authError.code !== 'unknown' && (
+                  <span className="font-mono">Error code: {authError.code}</span>
+                )}
+                {(authError.code === 'auth/popup-blocked' ||
+                  authError.code === 'auth/web-storage-unsupported' ||
+                  authError.code === 'auth/internal-error' ||
+                  authError.code === 'auth/unauthorized-domain') && (
+                  <a
+                    href={typeof window !== 'undefined' ? window.location.href : '#/staff'}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="underline font-medium hover:text-red-900"
+                  >
+                    Open Staff Portal in a new tab
+                  </a>
+                )}
+              </div>
+            </div>
           )}
           <button
             type="button"
@@ -586,22 +618,47 @@ export const FrontDeskDiary: React.FC<FrontDeskDiaryProps> = ({
     );
   }
 
-  if (permissionDenied) {
+  if (!user.emailVerified || permissionDenied) {
     return (
       <div className="bg-white border border-slate-200 rounded-xl p-8 space-y-4">
-        <h3 className="text-lg font-semibold text-slate-900">Staff Authorization Required</h3>
+        <h3 className="text-lg font-semibold text-slate-900">
+          {!user.emailVerified ? 'Verified Email Required' : 'Staff Authorization Required'}
+        </h3>
         <p className="text-sm text-slate-600">
-          Signed in as <span className="font-medium text-slate-900">{user.email}</span>. Only
-          verified clinic staff ({ADMIN_EMAIL}) can view patient appointment records.
+          Signed in as <span className="font-medium text-slate-900">{user.email}</span>.{' '}
+          {!user.emailVerified
+            ? 'Your Google account email must be verified to access clinic staff records.'
+            : `Only verified clinic staff (${ADMIN_EMAIL}) can view patient appointment records.`}
         </p>
-        <button
-          type="button"
-          onClick={handleStaffSignOut}
-          className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-slate-700 bg-[#EEF1F4] hover:bg-slate-200 rounded-lg transition-colors"
-        >
-          <LogOut className="w-4 h-4" />
-          Sign Out
-        </button>
+        {authError && (
+          <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 space-y-1.5 text-xs text-red-800">
+            <p className="font-medium leading-relaxed">{authError.message}</p>
+            {authError.code !== 'unknown' && (
+              <span className="block font-mono text-[11px] text-red-700/90">
+                Error code: {authError.code}
+              </span>
+            )}
+          </div>
+        )}
+        <div className="flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            disabled={signingIn}
+            onClick={handleSwitchGoogleAccount}
+            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-white bg-[#0F4C5C] hover:bg-[#0B3945] disabled:opacity-60 rounded-lg transition-colors"
+          >
+            <LogIn className="w-4 h-4" />
+            Switch Google Account
+          </button>
+          <button
+            type="button"
+            onClick={handleStaffSignOut}
+            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-slate-700 bg-[#EEF1F4] hover:bg-slate-200 rounded-lg transition-colors"
+          >
+            <LogOut className="w-4 h-4" />
+            Sign Out
+          </button>
+        </div>
       </div>
     );
   }
@@ -736,6 +793,9 @@ export const FrontDeskDiary: React.FC<FrontDeskDiaryProps> = ({
           );
         })()}
       </div>
+
+      {/* Verified Patient Video Reviews Carousel Manager (Firestore) */}
+      <PatientVideoReviewsManager clinicSettings={clinicSettings} />
 
       {/* Clinic WhatsApp Reception Configuration */}
       <form
@@ -881,7 +941,7 @@ export const FrontDeskDiary: React.FC<FrontDeskDiaryProps> = ({
               maxLength={64}
               value={igHandleInput}
               onChange={(e) => setIgHandleInput(e.target.value)}
-              placeholder="@dryounasbaloch"
+              placeholder="@drmyounis"
               className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0F4C5C]"
             />
           </div>
@@ -895,7 +955,7 @@ export const FrontDeskDiary: React.FC<FrontDeskDiaryProps> = ({
               maxLength={300}
               value={igProfileInput}
               onChange={(e) => setIgProfileInput(e.target.value)}
-              placeholder="https://www.instagram.com/dryounasbaloch/"
+              placeholder="https://www.instagram.com/drmyounis/"
               className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg font-mono-tabular focus:outline-none focus:ring-2 focus:ring-[#0F4C5C]"
             />
           </div>
@@ -929,7 +989,7 @@ export const FrontDeskDiary: React.FC<FrontDeskDiaryProps> = ({
           </div>
           <div className="space-y-1 sm:col-span-2 lg:col-span-4">
             <label htmlFor="ig-reels-input" className="block text-xs font-medium text-slate-700">
-              Patient Feedback Instagram Reel URLs (one URL per line, up to 6 Reels)
+              Fallback Instagram Reel URLs (used if no custom review cards are published above)
             </label>
             <textarea
               id="ig-reels-input"

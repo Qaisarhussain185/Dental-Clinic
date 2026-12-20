@@ -15,8 +15,10 @@ import {
   CLINIC_GPS_COORDINATES,
   CLINIC_LANDLINE,
   CLINIC_WIDE_FAQS,
+  DEFAULT_CLINIC_SETTINGS,
   FIRST_VISIT_GUIDE_STEPS,
   STERILIZATION_EQUIPMENT_SHOWCASE,
+  toWhatsAppNumber,
 } from '../data/clinicData';
 import type { ClinicFaqEntry, ClinicWhatsAppSettings } from '../types/booking';
 
@@ -53,11 +55,14 @@ export const ClinicTrustAndVisitSections: React.FC<ClinicTrustAndVisitSectionsPr
   const hasLandmarks = Boolean(clinicSettings.clinicLandmarks?.trim());
   const hasMapsUrl = Boolean(clinicSettings.googleMapsUrl?.trim());
 
-  const whatsappLocationHref = `https://wa.me/${clinicSettings.whatsappNumber}?text=${encodeURIComponent(
+  const clinicWaNumber =
+    toWhatsAppNumber(clinicSettings.whatsappNumber) || DEFAULT_CLINIC_SETTINGS.whatsappNumber;
+
+  const whatsappLocationHref = `https://wa.me/${clinicWaNumber}?text=${encodeURIComponent(
     `Assalam-o-Alaikum, please share the exact Google Maps pin location and nearby landmarks for ${clinicSettings.clinicName}.`
   )}`;
 
-  const whatsappOpgHref = `https://wa.me/${clinicSettings.whatsappNumber}?text=${encodeURIComponent(
+  const whatsappOpgHref = `https://wa.me/${clinicWaNumber}?text=${encodeURIComponent(
     `Assalam-o-Alaikum, I would like to share my OPG X-ray photo / ask a first-visit question before booking at ${clinicSettings.clinicName}.`
   )}`;
 
@@ -155,7 +160,7 @@ export const ClinicTrustAndVisitSections: React.FC<ClinicTrustAndVisitSectionsPr
               </h3>
               <p className="text-sm text-slate-600 leading-relaxed">
                 Panoramic and 3D bone volume diagnostics let Dr. M. Younis plan dense cortical
-                anchorage precisely—bypassing sinus lifts, ridge splitting, and surgical cuts.
+                anchorage carefully—often avoiding grafts and sinus lifts in suitable patients.
               </p>
             </div>
           </div>
@@ -355,7 +360,7 @@ export const ClinicTrustAndVisitSections: React.FC<ClinicTrustAndVisitSectionsPr
               Clinic-Wide Patient FAQs
             </h2>
             <p className="text-sm text-slate-600 leading-relaxed">
-              Clear clinical answers covering severe bone loss, immediate 72-hour loading safety,
+              Clear clinical answers covering severe bone loss, 3–7 day implant safety,
               sterilization standards, scans, and treatment fees.
             </p>
 
@@ -443,7 +448,7 @@ export const ClinicTrustAndVisitSections: React.FC<ClinicTrustAndVisitSectionsPr
                 Follow Dr. M. Younis on Facebook &amp; Instagram
               </h2>
               <p className="text-sm text-slate-600 leading-relaxed">
-                View thousands of satisfied patient cases, chairside feedback clips, 3–7 day
+                View documented patient cases, chairside feedback clips, 3–7 day
                 corticobasal implant walkthroughs, and fixed braces smiles across our official
                 channels.
               </p>
@@ -462,7 +467,7 @@ export const ClinicTrustAndVisitSections: React.FC<ClinicTrustAndVisitSectionsPr
                     <div>
                       <div className="text-sm font-semibold text-slate-900">Instagram</div>
                       <div className="text-xs text-slate-500">
-                        {clinicSettings.instagramHandle?.trim() || '@dryounasbaloch'}
+                        {clinicSettings.instagramHandle?.trim() || '@drmyounis'}
                       </div>
                     </div>
                   </div>
@@ -533,7 +538,7 @@ export const ClinicTrustAndVisitSections: React.FC<ClinicTrustAndVisitSectionsPr
                   <ExternalLink className="w-3.5 h-3.5" />
                 </a>
                 <a
-                  href={`https://wa.me/${clinicSettings.whatsappNumber}`}
+                  href={`https://wa.me/${clinicWaNumber}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1.5 text-xs font-medium text-[#15803D] hover:underline underline-offset-4 whitespace-nowrap"

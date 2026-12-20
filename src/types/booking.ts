@@ -168,3 +168,15 @@ export interface ClinicFaqEntry {
   answer: string;
 }
 
+export interface PatientVideoReview {
+  id: string;
+  title: string;
+  patientLabel: string;
+  serviceId: string;
+  stageLabel?: string;
+  caption?: string;
+  videoUrl: string;
+  sortOrder: number;
+  published: boolean;
+  isFallback?: boolean;
+}

@@ -1,9 +1,12 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { ArrowLeft, ArrowRight, MessageCircle } from 'lucide-react';
 import {
+  CLINIC_DENTISTS,
   CLINIC_SERVICES,
   CLINICAL_PROOF_METRICS,
+  DEFAULT_CLINIC_SETTINGS,
   DOCTOR_PROFILE,
+  toWhatsAppNumber,
 } from '../data/clinicData';
 import type { ClinicWhatsAppSettings } from '../types/booking';
 import { DoctorVideoSection } from './DoctorVideoSection';
@@ -21,9 +24,11 @@ export const DoctorIntroPage: React.FC<DoctorIntroPageProps> = ({
   onSelectServicePage,
   onBookWithDrYounas,
 }) => {
+  const [portraitBroken, setPortraitBroken] = useState(false);
   const drServices = CLINIC_SERVICES.filter((s) =>
     s.eligibleDentistIds.includes('dr-younas-baloch')
   );
+  const drProfileDentist = CLINIC_DENTISTS.find((d) => d.id === 'dr-younas-baloch');
 
   return (
     <div className="max-w-[1200px] mx-auto px-6 py-10 md:py-14 space-y-14">
@@ -55,9 +60,19 @@ export const DoctorIntroPage: React.FC<DoctorIntroPageProps> = ({
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
         <div className="lg:col-span-4 space-y-6">
           <div className="bg-white border border-slate-200 rounded-xl p-8 flex flex-col justify-between gap-6">
-            <div className="w-24 h-24 rounded-xl bg-[#0F4C5C] text-white flex items-center justify-center font-display text-3xl font-bold tracking-tight">
-              MY
-            </div>
+            {drProfileDentist?.portraitUrl && !portraitBroken ? (
+              <img
+                src={drProfileDentist.portraitUrl}
+                alt={`${DOCTOR_PROFILE.name}, Principal Dental Surgeon`}
+                referrerPolicy="no-referrer"
+                onError={() => setPortraitBroken(true)}
+                className="w-32 h-32 rounded-xl object-cover object-top bg-slate-100 border border-slate-200"
+              />
+            ) : (
+              <div className="w-24 h-24 rounded-xl bg-[#0F4C5C] text-white flex items-center justify-center font-display text-3xl font-bold tracking-tight">
+                MY
+              </div>
+            )}
 
             <div className="space-y-2">
               <h1 className="font-display text-2xl font-bold tracking-tight text-slate-900">
@@ -100,7 +115,7 @@ export const DoctorIntroPage: React.FC<DoctorIntroPageProps> = ({
               </button>
 
               <a
-                href={`https://wa.me/${clinicSettings.whatsappNumber}`}
+                href={`https://wa.me/${toWhatsAppNumber(clinicSettings.whatsappNumber) || DEFAULT_CLINIC_SETTINGS.whatsappNumber}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-medium text-slate-700 bg-[#EEF1F4] hover:bg-slate-200 rounded-lg transition-colors whitespace-nowrap"

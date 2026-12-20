@@ -117,6 +117,21 @@ service cloud.firestore {
         && data.createdAt is timestamp;
     }
 
+    function isValidPatientVideoReview(data) {
+      return data.keys().hasAll(['title', 'patientLabel', 'serviceId', 'videoUrl', 'sortOrder', 'published', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['title', 'patientLabel', 'serviceId', 'stageLabel', 'caption', 'videoUrl', 'sortOrder', 'published', 'createdAt', 'updatedAt'])
+        && data.title is string && data.title.size() >= 2 && data.title.size() <= 90
+        && data.patientLabel is string && data.patientLabel.size() >= 2 && data.patientLabel.size() <= 60
+        && data.serviceId is string && data.serviceId.size() >= 2 && data.serviceId.size() <= 64 && data.serviceId.matches('^[a-z0-9-]+$')
+        && (!('stageLabel' in data) || (data.stageLabel is string && data.stageLabel.size() <= 40))
+        && (!('caption' in data) || (data.caption is string && data.caption.size() <= 180))
+        && data.videoUrl is string && data.videoUrl.size() >= 10 && data.videoUrl.size() <= 300 && data.videoUrl.matches('^https://.*')
+        && data.sortOrder is int && data.sortOrder >= 0 && data.sortOrder <= 999
+        && data.published is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
     // --- Collection: bookedSlots (Non-PII Availability Ledger) ---
     match /bookedSlots/{slotId} {
       allow get: if isValidId(slotId);
@@ -213,6 +228,30 @@ service cloud.firestore {
         && incoming().createdAt == request.time;
       allow update: if false;
       allow delete: if isValidId(uid) && isVerifiedUser() && request.auth.token.email == 'hussain.bravo@gmail.com';
+    }
+
+    // --- Collection: patientVideoReviews (Public Published Testimonials / Staff CRUD) ---
+    match /patientVideoReviews/{reviewId} {
+      allow get: if isValidId(reviewId) && (existing().published == true || isAdmin());
+      allow list: if resource.data.published == true || isAdmin();
+
+      allow create: if isValidId(reviewId)
+        && isAdmin()
+        && isValidPatientVideoReview(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidId(reviewId)
+        && isAdmin()
+        && isValidPatientVideoReview(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'patientLabel', 'serviceId', 'stageLabel',
+          'caption', 'videoUrl', 'sortOrder', 'published', 'updatedAt'
+        ]);
+
+      allow delete: if isValidId(reviewId) && isAdmin();
     }
   }
 }

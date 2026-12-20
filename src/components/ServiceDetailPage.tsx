@@ -1,6 +1,11 @@
 import React, { useState } from 'react';
 import { ArrowLeft, ArrowRight, Clock, MessageCircle } from 'lucide-react';
-import { CLINIC_DENTISTS, CLINIC_SERVICES } from '../data/clinicData';
+import {
+  CLINIC_DENTISTS,
+  CLINIC_SERVICES,
+  DEFAULT_CLINIC_SETTINGS,
+  toWhatsAppNumber,
+} from '../data/clinicData';
 import type { ClinicWhatsAppSettings, DentalService } from '../types/booking';
 
 interface ServiceDetailPageProps {
@@ -27,7 +32,7 @@ export const ServiceDetailPage: React.FC<ServiceDetailPageProps> = ({
   );
   const otherServices = CLINIC_SERVICES.filter((s) => s.id !== service.id);
 
-  const serviceWhatsAppUrl = `https://wa.me/${clinicSettings.whatsappNumber}?text=${encodeURIComponent(
+  const serviceWhatsAppUrl = `https://wa.me/${toWhatsAppNumber(clinicSettings.whatsappNumber) || DEFAULT_CLINIC_SETTINGS.whatsappNumber}?text=${encodeURIComponent(
     `Hello ${clinicSettings.clinicName}, I have a question about ${service.name}.`
   )}`;
 
